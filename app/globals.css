@@ -271,7 +271,6 @@ body:has(.app-shell)::before {
 
 /* The office menu is drawn as the institute's register: bound spine, ruled paper, red margin. */
 .register {
-  position: relative;
   background:
     linear-gradient(to right, transparent 27px, rgba(196, 13, 16, 0.3) 27px 28px, transparent 28px),
     repeating-linear-gradient(to bottom, transparent 0 35px, rgba(6, 90, 16, 0.09) 35px 36px),

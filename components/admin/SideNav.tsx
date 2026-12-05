@@ -33,8 +33,8 @@ export function SideNav({ groups, children }: { groups: NavGroup[]; children: Re
   const active = (href: string) => (href === "/admin" ? current === href : current === href || current.startsWith(`${href}/`));
 
   return (
-    <aside className="register no-print lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:flex-col">
-      <div className="flex items-center gap-3 py-3 pl-9 pr-4 lg:py-4">
+    <aside className="register no-print relative lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[248px] lg:shrink-0 lg:flex-col lg:self-start">
+      <div className="flex shrink-0 items-center gap-3 py-3 pl-9 pr-4 lg:py-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo/alkausar-mark.png" alt="" className="h-12 w-12 drop-shadow-sm" />
         <p className="leading-none">
@@ -51,9 +51,9 @@ export function SideNav({ groups, children }: { groups: NavGroup[]; children: Re
         </button>
       </div>
       <div className={`${open ? "block" : "hidden"} lg:flex lg:min-h-0 lg:flex-1 lg:flex-col`}>
-        <nav className="pb-3 lg:flex-1 lg:overflow-y-auto">
+        <nav className="pb-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]">
           {groups.map((g) => (
-            <div key={g.title} className="mt-4 first:mt-1">
+            <div key={g.title} className="mt-4 first:mt-1 [@media(max-height:820px)]:mt-2">
               <p className="flex items-center gap-2 pb-1 pl-9 pr-4 font-serif text-[13px] italic text-brand-red">
                 {g.title}
                 <span className="h-px flex-1 bg-brand-red/25" />
@@ -64,7 +64,7 @@ export function SideNav({ groups, children }: { groups: NavGroup[]; children: Re
                   href={href}
                   onClick={() => setOpenOn(null)}
                   aria-current={active(href) ? "page" : undefined}
-                  className={`group relative flex h-9 items-center gap-3 pl-9 text-[14.5px] ${active(href) ? "ribbon font-semibold text-white" : "text-ink/80 hover:text-olive"}`}
+                  className={`group relative flex h-9 shrink-0 items-center [@media(max-height:820px)]:h-8 gap-3 pl-9 text-[14.5px] ${active(href) ? "ribbon font-semibold text-white" : "text-ink/80 hover:text-olive"}`}
                 >
                   <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0 transition-transform group-hover:-rotate-6 group-hover:scale-110" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d={icons[icon]} />
@@ -75,7 +75,7 @@ export function SideNav({ groups, children }: { groups: NavGroup[]; children: Re
             </div>
           ))}
         </nav>
-        <div className="mb-3 ml-9 mr-4 rounded-lg border border-dashed border-olive/50 bg-white/80 px-3 py-2.5">{children}</div>
+        <div className="ml-4 shrink-0 border-t border-line bg-white py-3 pl-4 pr-3">{children}</div>
       </div>
     </aside>
   );

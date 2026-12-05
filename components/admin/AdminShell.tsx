@@ -39,12 +39,22 @@ export function AdminShell({ user, children }: { user: { name: string; role: str
   return (
     <div className="app-shell min-h-screen bg-[#f4f6f3] lg:flex">
       <SideNav groups={groups}>
-        <p className="truncate text-[14px] font-semibold">{user.name}</p>
-        <p className="flex justify-between text-[13px] text-muted">
-          <span className="capitalize">{user.role}</span>
-          <button form="sign-out" className="font-medium text-brand-red underline underline-offset-4">Sign out</button>
-        </p>
-        <form id="sign-out" action={logout} />
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-olive font-serif text-[18px] uppercase text-white" aria-hidden="true">
+            {user.name.trim().charAt(0)}
+          </span>
+          <p className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-[14.5px] font-semibold capitalize" title={user.name}>{user.name}</span>
+            <span className="block text-[12px] capitalize text-muted">{user.role}</span>
+          </p>
+          <form action={logout}>
+            <button title="Sign out" aria-label="Sign out" className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted hover:border-brand-red hover:bg-brand-red hover:text-white">
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
+              </svg>
+            </button>
+          </form>
+        </div>
       </SideNav>
       <div className="min-w-0 flex-1">
         <div className="no-print flex flex-wrap items-center justify-end gap-2 border-b border-line bg-white px-4 py-2.5 lg:px-8">
