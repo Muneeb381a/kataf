@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { Card, Input, Title, grid, primaryLink } from "@/components/admin/ui";
+import { Disclosure } from "@/components/admin/kit";
+import { ReceiptSlip } from "@/components/admin/ReceiptSlip";
+import { Input, grid } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/auth";
 import { inWords, receiptNo } from "@/lib/admin/fees";
 import { receiptById } from "@/lib/admin/receipt";
@@ -22,42 +23,43 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
   );
 
   return (
-    <>
-      <Title action={<Link href={`/admin/receipts/${r.id}/print`} className={primaryLink}>Print receipt</Link>}>Receipt {receiptNo(r.number)}</Title>
-      <Card>
-        <p className="text-[24px] font-semibold">{rupees(r.amount)}</p>
-        <p className="text-[14px] text-muted">{inWords(r.amount)}</p>
-        <p className="mt-2">
-          <Link href={`/admin/students/${student.id}`} className="link-quiet font-medium">{student.name} ({student.rollNo})</Link> · {course}
-        </p>
-        <p className="text-[15px]">{[r.paidOn, r.method, r.txnRef, `received by ${receivedBy}`, r.remarks].filter(Boolean).join(" · ")}</p>
-        <p className="text-[15px]">Balance after: {rupees(r.balanceAfter)}</p>
-        {r.cancelledAt && (
-          <p className="mt-3 font-medium text-brand-red">
-            Cancelled by {cancelledBy} on {r.cancelledAt.toLocaleDateString("en-GB", { timeZone: "Asia/Karachi" })}: {r.cancelReason}
-          </p>
-        )}
-      </Card>
-
-      {!r.cancelledAt && (
-        <Card title="Cancel this receipt">
-          {requested && <p className="mb-3 text-[15px]">Cancellation requested: <b>{r.cancelReason}</b></p>}
-          {admin ? (
-            requested ? (
-              <div className="flex flex-wrap gap-3">
-                {step("approve", "Approve and cancel", false)}
-                {step("reject", "Reject request", false)}
-              </div>
+    <ReceiptSlip
+      id={r.id}
+      no={receiptNo(r.number)}
+      amount={rupees(r.amount)}
+      words={inWords(r.amount)}
+      student={student}
+      course={course}
+      lines={[
+        ["Date", r.paidOn],
+        ["Paid by", r.method],
+        ...(r.txnRef ? ([["Transaction ID", r.txnRef]] as [string, string][]) : []),
+        ["Received by", receivedBy],
+        ...(r.remarks ? ([["Remarks", r.remarks]] as [string, string][]) : []),
+        ["Balance after", rupees(r.balanceAfter)],
+      ]}
+      cancelled={r.cancelledAt ? `By ${cancelledBy} on ${r.cancelledAt.toLocaleDateString("en-GB", { timeZone: "Asia/Karachi" })}: ${r.cancelReason}` : null}
+      cancel={
+        r.cancelledAt ? null : (
+          <>
+            {requested && <p className="mb-3 text-[15px]">Cancellation requested: <b>{r.cancelReason}</b></p>}
+            {admin ? (
+              requested ? (
+                <div className="flex flex-wrap gap-3">
+                  {step("approve", "Approve and cancel", false)}
+                  {step("reject", "Reject request", false)}
+                </div>
+              ) : (
+                <Disclosure title="Cancel this receipt" danger>{step("approve", "Cancel receipt", true)}</Disclosure>
+              )
+            ) : requested ? (
+              <p className="text-muted">Waiting for the admin.</p>
             ) : (
-              step("approve", "Cancel receipt", true)
-            )
-          ) : requested ? (
-            <p className="text-muted">Waiting for the admin.</p>
-          ) : (
-            step("request", "Ask admin to cancel", true)
-          )}
-        </Card>
-      )}
-    </>
+              <Disclosure title="Cancel this receipt" danger>{step("request", "Ask admin to cancel", true)}</Disclosure>
+            )}
+          </>
+        )
+      }
+    />
   );
 }

@@ -1,5 +1,6 @@
 import { ActionForm } from "@/components/admin/ActionForm";
-import { Card, Input, Select, Table, Title, grid, inputCls } from "@/components/admin/ui";
+import { ExpensesView } from "@/components/admin/ExpensesView";
+import { Input, Select, grid } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/auth";
 import { methods } from "@/lib/admin/fees";
 import { expensesBetween } from "@/lib/admin/money";
@@ -14,12 +15,19 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
   const { from, to } = monthRange(month);
   // Salaries are private to the admin.
   const rows = (await expensesBetween(user.instituteId, from, to)).filter((r) => admin || r.x.category !== SALARY).reverse();
-  const total = rows.filter((r) => !r.x.cancelledAt).reduce((n, r) => n + r.x.amount, 0);
+  const live = rows.filter((r) => !r.x.cancelledAt);
+  const total = live.reduce((n, r) => n + r.x.amount, 0);
+  const byCategory = [...new Set(live.map((r) => r.x.category))]
+    .map((name) => ({ name, n: live.filter((r) => r.x.category === name).reduce((n, r) => n + r.x.amount, 0) }))
+    .sort((a, b) => b.n - a.n);
 
   return (
-    <>
-      <Title>Expenses</Title>
-      <Card title="Add an expense">
+    <ExpensesView
+      month={month}
+      maxMonth={today().slice(0, 7)}
+      total={rupees(total)}
+      categories={byCategory.map((c) => ({ name: c.name, text: rupees(c.n), share: total ? c.n / total : 0 }))}
+      add={
         <ActionForm action={addExpense} submit="Save expense" resetOnOk className={grid}>
           <Select label="Category" name="category" options={categories.map((c) => [c, c])} />
           <Input label="Paid to" name="payee" required />
@@ -28,37 +36,27 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
           {admin && <Input label="Date" name="spentOn" type="date" max={today()} defaultValue={today()} />}
           <Input label="Note" name="note" />
         </ActionForm>
-      </Card>
-
-      <form className="mb-4 flex max-w-[320px] gap-2">
-        <input className={inputCls} type="month" name="month" defaultValue={month} max={today().slice(0, 7)} aria-label="Month" />
-        <button className="rounded border border-olive px-4 text-olive">Show</button>
-      </form>
-      <Card title={`${month}: ${rupees(total)}`}>
-        <Table
-          empty="No expenses in this month."
-          head={["Date", "Category", "Paid to", "Method", "Entered by", "Amount", ""]}
-          rows={rows.map(({ x, by }) => [
-            x.spentOn,
-            x.salaryMonth ? `${x.category} (${x.salaryMonth})` : x.category,
-            <span key="p">{x.payee}<small className="block text-muted">{x.note}</small></span>,
-            x.method,
-            by,
-            x.cancelledAt ? <s key="a" className="text-muted">{rupees(x.amount)}</s> : rupees(x.amount),
-            x.cancelledAt ? (
-              <small key="c" className="text-muted">Cancelled: {x.cancelReason}</small>
-            ) : admin ? (
-              <details key="c">
-                <summary className="cursor-pointer text-[14px] text-brand-red">Cancel</summary>
-                <ActionForm action={cancelExpense} submit="Cancel entry" className="mt-2 grid gap-2">
-                  <input type="hidden" name="id" value={x.id} />
-                  <Input label="Reason" name="reason" required />
-                </ActionForm>
-              </details>
-            ) : null,
-          ])}
-        />
-      </Card>
-    </>
+      }
+      rows={rows.map(({ x, by }) => ({
+        id: x.id,
+        date: x.spentOn,
+        day: String(Number(x.spentOn.slice(8))),
+        month: new Date(`${x.spentOn}T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }),
+        category: x.salaryMonth ? `${x.category} ${x.salaryMonth}` : x.category,
+        payee: x.payee,
+        note: x.note,
+        method: x.method,
+        by,
+        amount: rupees(x.amount),
+        cancelled: x.cancelledAt ? (x.cancelReason ?? "") : null,
+        cancel:
+          admin && !x.cancelledAt ? (
+            <ActionForm action={cancelExpense} submit="Cancel entry" className="grid gap-2">
+              <input type="hidden" name="id" value={x.id} />
+              <Input label="Reason" name="reason" required />
+            </ActionForm>
+          ) : undefined,
+      }))}
+    />
   );
 }

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { Card, Input, Table, Title, grid, inputCls } from "@/components/admin/ui";
+import { DayView } from "@/components/admin/DayView";
+import { Input } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { methods, receiptNo } from "@/lib/admin/fees";
@@ -42,49 +42,40 @@ export default async function Day({ searchParams }: { searchParams: Promise<{ da
   const stale = closings[0] && closings[0].d.expectedCash !== expected;
 
   return (
-    <>
-      <Title>Day closing</Title>
-      <form className="mb-4 flex max-w-[320px] gap-2">
-        <input className={inputCls} type="date" name="day" defaultValue={day} max={today()} aria-label="Day" />
-        <button className="rounded border border-olive px-4 text-olive">Show</button>
-      </form>
-
-      <Card title={`Collected on ${day}: ${rupees(total(good))}`}>
-        <p className="text-[15px]">{methods.map((m) => `${m} ${rupees(total(good.filter((x) => x.r.method === m)))}`).join(" · ")}</p>
-        {collectors.length > 0 && <p className="text-[15px] text-muted">{collectors.map((c) => `${c}: ${rupees(total(good.filter((x) => x.by === c)))}`).join(" · ")}</p>}
-      </Card>
-
-      <Card title="Cash count">
-        {closings.map(({ d: c, by }) => (
-          <p key={c.id} className="text-[15px]">
-            Counted {rupees(c.countedCash)} against {rupees(c.expectedCash)} by {by}
-            {c.countedCash !== c.expectedCash && <b className="text-brand-red"> (difference {rupees(c.countedCash - c.expectedCash)})</b>}
-            {c.note && <span className="text-muted"> · {c.note}</span>}
-          </p>
-        ))}
-        {stale && <p className="font-medium text-brand-red">Cash entries changed after closing: now {rupees(expected)}. Count again.</p>}
-        <p className="my-2 text-[15px]">Cash received {rupees(cash)} − cash expenses {rupees(paidOut)} = system says cash should be <b>{rupees(expected)}</b>.
-          {expected < 0 && " More was paid out than received today: count only today's cash and explain in the note."}</p>
-        <ActionForm action={closeDay} submit="Close day" className={grid}>
+    <DayView
+      day={day}
+      maxDay={today()}
+      total={rupees(total(good))}
+      methods={methods.map((m): [string, string] => [m, rupees(total(good.filter((x) => x.r.method === m)))])}
+      collectors={collectors.map((c): [string, string] => [c, rupees(total(good.filter((x) => x.by === c)))])}
+      cash={rupees(cash)}
+      paidOut={rupees(paidOut)}
+      expected={rupees(expected)}
+      short={expected < 0}
+      stale={Boolean(stale)}
+      closings={closings.map(({ d: c, by }) => ({
+        id: c.id,
+        text: `Counted ${rupees(c.countedCash)} against ${rupees(c.expectedCash)} by ${by}`,
+        difference: c.countedCash !== c.expectedCash ? rupees(c.countedCash - c.expectedCash) : null,
+        note: c.note,
+      }))}
+      form={
+        // key: another day must start with empty boxes
+        <ActionForm key={day} action={closeDay} submit="Close day" className="grid gap-3 sm:grid-cols-2">
           <input type="hidden" name="day" value={day} />
           <Input label="Cash counted (Rs.)" name="countedCash" type="number" min={0} required />
           <Input label="Note (needed if different)" name="note" />
         </ActionForm>
-      </Card>
-
-      <Card title="Receipts">
-        <Table
-          empty="No receipts on this day."
-          head={["Receipt", "Student", "Method", "Received by", "Amount"]}
-          rows={rows.map((x) => [
-            <Link key="l" href={`/admin/receipts/${x.r.id}`} className="link-quiet">{receiptNo(x.r.number)}</Link>,
-            x.name,
-            x.r.method,
-            x.by,
-            x.r.cancelledAt ? <s key="a" className="text-muted">{rupees(x.r.amount)}</s> : rupees(x.r.amount),
-          ])}
-        />
-      </Card>
-    </>
+      }
+      slips={rows.map((x) => ({
+        id: x.r.id,
+        no: receiptNo(x.r.number),
+        name: x.name,
+        method: x.r.method,
+        by: x.by,
+        amount: rupees(x.r.amount),
+        cancelled: Boolean(x.r.cancelledAt),
+      }))}
+    />
   );
 }

@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { and, desc, eq, ilike, isNotNull, isNull, or } from "drizzle-orm";
-import { Card, Table, Title, inputCls } from "@/components/admin/ui";
+import { and, count, desc, eq, ilike, isNotNull, isNull, or } from "drizzle-orm";
+import { ReceiptsView } from "@/components/admin/ReceiptsView";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { receiptNo } from "@/lib/admin/fees";
@@ -25,29 +24,26 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
     .orderBy(desc(r.number))
     .limit(100);
 
+  const [waiting] = await db()
+    .select({ n: count() })
+    .from(r)
+    .where(and(eq(r.instituteId, user.instituteId), isNotNull(r.cancelRequestedBy), isNull(r.cancelledAt)));
+
   return (
-    <>
-      <Title action={<Link href={sp.pending ? "/admin/receipts" : "/admin/receipts?pending=1"} className="link-quiet text-olive">{sp.pending ? "Show all" : "Waiting for cancel approval"}</Link>}>
-        Receipts
-      </Title>
-      <form className="mb-4 flex gap-2">
-        <input className={inputCls} name="q" defaultValue={q} placeholder="Receipt no, student, roll no or transaction ID" aria-label="Search receipts" />
-        <button className="rounded border border-olive px-4 text-olive">Search</button>
-      </form>
-      <Card>
-        <Table
-          empty="No receipts found."
-          head={["Receipt", "Date", "Student", "Method", "Amount", "Status"]}
-          rows={rows.map((x) => [
-            <Link key="l" href={`/admin/receipts/${x.r.id}`} className="link-quiet font-medium">{receiptNo(x.r.number)}</Link>,
-            x.r.paidOn,
-            `${x.name} (${x.rollNo})`,
-            x.r.method,
-            rupees(x.r.amount),
-            x.r.cancelledAt ? <span key="s" className="text-brand-red">Cancelled</span> : x.r.cancelRequestedBy ? "Cancel requested" : "OK",
-          ])}
-        />
-      </Card>
-    </>
+    <ReceiptsView
+      q={q ?? ""}
+      pending={Boolean(sp.pending)}
+      waiting={waiting.n}
+      rows={rows.map((x) => ({
+        id: x.r.id,
+        no: receiptNo(x.r.number),
+        date: x.r.paidOn,
+        name: x.name,
+        rollNo: x.rollNo,
+        method: x.r.method,
+        amount: rupees(x.r.amount),
+        state: x.r.cancelledAt ? "cancelled" : x.r.cancelRequestedBy ? "requested" : "ok",
+      }))}
+    />
   );
 }

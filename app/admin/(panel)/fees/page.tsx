@@ -1,11 +1,8 @@
-import Link from "next/link";
-import { Card, Table, Title, primaryLink } from "@/components/admin/ui";
+import { FeesView } from "@/components/admin/FeesView";
+import { waNumber } from "@/components/admin/kit";
 import { openAccounts } from "@/lib/admin/accounts";
 import { requireUser } from "@/lib/admin/auth";
 import { rupees, today } from "@/lib/admin/util";
-
-/** Pakistani mobile numbers as typed (03xx...) turned into the form wa.me expects. */
-const waNumber = (raw: string) => raw.replace(/\D/g, "").replace(/^00/, "").replace(/^0/, "92");
 
 export default async function Fees({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const user = await requireUser();
@@ -22,34 +19,29 @@ export default async function Fees({ searchParams }: { searchParams: Promise<{ s
   const sum = (list: typeof all, key: "overdue" | "balance") => list.reduce((n, x) => n + x.account[key], 0);
 
   return (
-    <>
-      <Title action={<Link href="/admin/fees/day" className={primaryLink}>Day closing</Link>}>Fees due</Title>
-      <p className="mb-3 text-[15px]">
-        Overdue <b className="text-brand-red">{rupees(sum(all, "overdue"))}</b> · Total still to receive <b>{rupees(sum(all, "balance"))}</b>
-      </p>
-      <p className="mb-3 flex gap-4 text-[14px]">
-        {[["overdue", "Overdue"], ["week", "Due in 7 days"], ["all", "All balances"]].map(([v, t]) => (
-          <Link key={v} href={`/admin/fees?show=${v}`} className={show === v ? "font-semibold text-olive underline" : "text-muted"}>{t} ({lists[v as keyof typeof lists].length})</Link>
-        ))}
-      </p>
-      <Card>
-        <Table
-          empty="Nothing here."
-          head={["Student", "Course", "Next due", "Overdue", "Balance", "Remind"]}
-          rows={rows.map((x) => {
-            const amount = x.account.overdue || x.account.next!.due;
-            const text = `Assalam o alaikum. Al-Kausar Computer Institute: ${x.name} (${x.rollNo}) ki ${x.course} fee ${rupees(amount)} ${x.account.overdue ? "baqi hai" : `${x.account.next!.dueOn} tak jama karni hai`}. Shukriya.`;
-            return [
-              <Link key="s" href={`/admin/students/${x.studentId}`} className="link-quiet font-medium">{x.name}<small className="block text-muted">{x.rollNo}{x.status !== "active" ? ` · ${x.status}` : ""}</small></Link>,
-              x.course,
-              x.account.next!.dueOn,
-              x.account.overdue ? <b key="o" className="text-brand-red">{rupees(x.account.overdue)}</b> : "—",
-              rupees(x.account.balance),
-              <a key="w" href={`https://wa.me/${waNumber(x.whatsapp || x.phone)}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="link-quiet text-olive">WhatsApp</a>,
-            ];
-          })}
-        />
-      </Card>
-    </>
+    <FeesView
+      show={show in lists ? show : "overdue"}
+      tabs={[["overdue", "Overdue", lists.overdue.length], ["week", "Due in 7 days", lists.week.length], ["all", "All balances", all.length]]}
+      overdue={rupees(sum(all, "overdue"))}
+      balance={rupees(sum(all, "balance"))}
+      week={rupees(lists.week.reduce((n, x) => n + x.account.next!.due, 0))}
+      rows={rows.map((x) => {
+        const amount = x.account.overdue || x.account.next!.due;
+        const text = `Assalam o alaikum. Al-Kausar Computer Institute: ${x.name} (${x.rollNo}) ki ${x.course} fee ${rupees(amount)} ${x.account.overdue ? "baqi hai" : `${x.account.next!.dueOn} tak jama karni hai`}. Shukriya.`;
+        return {
+          id: x.id,
+          studentId: x.studentId,
+          name: x.name,
+          rollNo: x.rollNo,
+          course: x.course,
+          status: x.status,
+          nextDue: x.account.next!.dueOn,
+          overdue: x.account.overdue ? rupees(x.account.overdue) : null,
+          balance: rupees(x.account.balance),
+          paid: x.account.total ? x.account.paid / x.account.total : 0,
+          wa: `https://wa.me/${waNumber(x.whatsapp || x.phone)}?text=${encodeURIComponent(text)}`,
+        };
+      })}
+    />
   );
 }
