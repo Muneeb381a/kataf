@@ -261,6 +261,14 @@
   animation-play-state: paused;
 }
 
+/* Signed-in screens are for work: no paper grain, tighter type. */
+body:has(.app-shell)::before {
+  display: none;
+}
+.app-shell {
+  font-size: 16px;
+}
+
 details > summary {
   list-style: none;
 }
