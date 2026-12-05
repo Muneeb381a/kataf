@@ -341,3 +341,39 @@ export const internshipNotes = pgTable("internship_notes", {
   createdBy: integer("created_by").notNull().references(() => users.id),
   createdAt: createdAt(),
 });
+
+/** People on the payroll. Not every one of them has a login. */
+export const staff = pgTable("staff", {
+  id: serial("id").primaryKey(),
+  instituteId: instituteId(),
+  name: text("name").notNull(),
+  job: text("job").notNull(),
+  phone: text("phone"),
+  monthlySalary: integer("monthly_salary").notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+});
+
+/** Money paid out, salaries included. Like receipts: never deleted, only cancelled with who and why. */
+export const expenses = pgTable(
+  "expenses",
+  {
+    id: serial("id").primaryKey(),
+    instituteId: instituteId(),
+    spentOn: date("spent_on").notNull(),
+    category: text("category").notNull(),
+    payee: text("payee").notNull(),
+    amount: integer("amount").notNull(),
+    method: text("method").notNull(),
+    note: text("note"),
+    /** Set together, only on salary payments. */
+    staffId: integer("staff_id").references(() => staff.id),
+    salaryMonth: text("salary_month"),
+    createdBy: integer("created_by").notNull().references(() => users.id),
+    createdAt: createdAt(),
+    cancelledBy: integer("cancelled_by").references(() => users.id),
+    cancelReason: text("cancel_reason"),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+  },
+  (t) => [index().on(t.instituteId, t.spentOn), index().on(t.staffId, t.salaryMonth)],
+);

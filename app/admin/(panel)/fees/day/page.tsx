@@ -5,6 +5,7 @@ import { Card, Input, Table, Title, grid, inputCls } from "@/components/admin/ui
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { methods, receiptNo } from "@/lib/admin/fees";
+import { expensesBetween } from "@/lib/admin/money";
 import { rupees, today } from "@/lib/admin/util";
 import { closeDay } from "../actions";
 
@@ -13,7 +14,7 @@ export default async function Day({ searchParams }: { searchParams: Promise<{ da
   const asked = (await searchParams).day ?? "";
   const day = /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) && new Date(asked).toISOString().startsWith(asked) ? asked : today();
   const { receipts: r, enrollments: e, students: s, users: u, dayClosings: d } = schema;
-  const [rows, closings] = await Promise.all([
+  const [rows, closings, spent] = await Promise.all([
     db()
       .select({ r, name: s.name, by: u.name })
       .from(r)
@@ -28,13 +29,17 @@ export default async function Day({ searchParams }: { searchParams: Promise<{ da
       .innerJoin(u, eq(u.id, d.closedBy))
       .where(and(eq(d.instituteId, user.instituteId), eq(d.day, day)))
       .orderBy(desc(d.id)),
+    expensesBetween(user.instituteId, day, day),
   ]);
 
   const good = rows.filter((x) => !x.r.cancelledAt);
   const total = (list: typeof good) => list.reduce((n, x) => n + x.r.amount, 0);
   const cash = total(good.filter((x) => x.r.method === "Cash"));
+  // Only the total is shown here, so salary details stay with the admin.
+  const paidOut = spent.filter((s) => !s.x.cancelledAt && s.x.method === "Cash").reduce((n, s) => n + s.x.amount, 0);
+  const expected = cash - paidOut;
   const collectors = [...new Set(good.map((x) => x.by))];
-  const stale = closings[0] && closings[0].d.expectedCash !== cash;
+  const stale = closings[0] && closings[0].d.expectedCash !== expected;
 
   return (
     <>
@@ -57,8 +62,9 @@ export default async function Day({ searchParams }: { searchParams: Promise<{ da
             {c.note && <span className="text-muted"> · {c.note}</span>}
           </p>
         ))}
-        {stale && <p className="font-medium text-brand-red">Cash receipts changed after closing: now {rupees(cash)}. Count again.</p>}
-        <p className="my-2 text-[15px]">System says cash should be <b>{rupees(cash)}</b>.</p>
+        {stale && <p className="font-medium text-brand-red">Cash entries changed after closing: now {rupees(expected)}. Count again.</p>}
+        <p className="my-2 text-[15px]">Cash received {rupees(cash)} − cash expenses {rupees(paidOut)} = system says cash should be <b>{rupees(expected)}</b>.
+          {expected < 0 && " More was paid out than received today: count only today's cash and explain in the note."}</p>
         <ActionForm action={closeDay} submit="Close day" className={grid}>
           <input type="hidden" name="day" value={day} />
           <Input label="Cash counted (Rs.)" name="countedCash" type="number" min={0} required />

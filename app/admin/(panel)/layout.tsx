@@ -11,12 +11,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ["/admin/students", "Students"],
     ["/admin/fees", "Fees"],
     ["/admin/receipts", "Receipts"],
+    ["/admin/expenses", "Expenses"],
     ["/teacher", "Attendance"],
     ["/admin/attendance", "Absences"],
     ["/admin/certificates", "Certificates"],
     ["/admin/batches", "Batches"],
     ["/admin/courses", "Courses"],
-    ...(user.role === "admin" ? [["/admin/users", "Users"]] : []),
+    ...(user.role === "admin" ? [["/admin/salaries", "Salaries"], ["/admin/reports", "Reports"], ["/admin/users", "Users"]] : []),
   ];
   return (
     <>

@@ -171,7 +171,13 @@ export async function closeDay(_: FormState, form: FormData): Promise<FormState>
     .select({ n: sql<string>`coalesce(sum(${r.amount}), 0)` })
     .from(r)
     .where(and(eq(r.instituteId, user.instituteId), eq(r.paidOn, data.day), eq(r.method, "Cash"), isNull(r.cancelledAt)));
-  const expected = Number(sum.n);
+  // Cash paid out of the drawer the same day comes off what should be there.
+  const x = schema.expenses;
+  const [out] = await db()
+    .select({ n: sql<string>`coalesce(sum(${x.amount}), 0)` })
+    .from(x)
+    .where(and(eq(x.instituteId, user.instituteId), eq(x.spentOn, data.day), eq(x.method, "Cash"), isNull(x.cancelledAt)));
+  const expected = Number(sum.n) - Number(out.n);
   if (counted !== expected && !data.note) return { error: `Cash is ${counted < expected ? "short" : "over"} by ${rupees(Math.abs(counted - expected))}. Write a note to explain.` };
   const [row] = await db()
     .insert(schema.dayClosings)
