@@ -1,5 +1,5 @@
 import { count, eq, sql } from "drizzle-orm";
-import { Card, Table, Title, inputCls } from "@/components/admin/ui";
+import { ReportsView } from "@/components/admin/ReportsView";
 import { openAccounts } from "@/lib/admin/accounts";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
@@ -43,56 +43,38 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
   ]);
   const owed = (name: string) => open.filter((x) => x.course === name).reduce((n, x) => n + x.account.balance, 0);
   const status = (v: string) => statuses.find((x) => x.status === v)?.n ?? 0;
-  const link = "link-quiet text-olive";
+  const received = (courseId: number) => Number(income.find((i) => i.id === courseId)?.n ?? 0);
+  const name = (m: string, o: Intl.DateTimeFormatOptions) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { ...o, timeZone: "UTC" });
+  const best = Math.max(1, ...courses.map((x) => received(x.id)));
+  const spent = now.salaries + now.other;
 
   return (
-    <>
-      <Title>Reports</Title>
-      <form className="mb-4 flex max-w-[320px] gap-2">
-        <input className={inputCls} type="month" name="month" defaultValue={month} max={today().slice(0, 7)} aria-label="Month" />
-        <button className="rounded border border-olive px-4 text-olive">Show</button>
-      </form>
-
-      <Card title={`${month}: ${now.net < 0 ? "loss" : "left over"} ${rupees(Math.abs(now.net))}`}>
-        <p className="text-[15px]">
-          Fees received <b>{rupees(now.received)}</b> · Salaries <b>{rupees(now.salaries)}</b> · Other expenses <b>{rupees(now.other)}</b>
-        </p>
-        {now.byCategory.length > 0 && <p className="mt-1 text-[14px] text-muted">{now.byCategory.map((x) => `${x.category} ${rupees(x.n)}`).join(" · ")}</p>}
-      </Card>
-
-      <Card title="Last 6 months">
-        <Table
-          empty=""
-          head={["Month", "Received", "Salaries", "Other expenses", "Left over"]}
-          rows={flow.map((m) => [m.month, rupees(m.received), rupees(m.salaries), rupees(m.other), <b key="n" className={m.net < 0 ? "text-brand-red" : ""}>{rupees(m.net)}</b>])}
-        />
-      </Card>
-
-      <Card title="By course">
-        <Table
-          empty="No admissions yet."
-          head={["Course", "Active students", `Admitted in ${month}`, `Received in ${month}`, "Still to receive (all time)"]}
-          rows={courses.map((x) => [x.name, x.active, x.admitted, rupees(Number(income.find((i) => i.id === x.id)?.n ?? 0)), rupees(owed(x.name))])}
-        />
-      </Card>
-
-      <Card title="Inquiries and students">
-        <p className="text-[15px]">
-          Inquiries received in {month}: <b>{inquiries.all}</b> · admitted so far: <b>{Number(inquiries.admitted)}</b>
-          {inquiries.all > 0 && ` (${Math.round((Number(inquiries.admitted) / inquiries.all) * 100)}%)`}
-        </p>
-        <p className="text-[15px]">
-          Students today: {status("active")} active · {status("completed")} completed · {status("frozen")} frozen · {status("dropped")} dropped
-        </p>
-      </Card>
-
-      <Card title="Download for Excel">
-        <p className="flex flex-wrap gap-4 text-[15px]">
-          {[["receipts", `Receipts ${month}`], ["expenses", `Expenses ${month}`], ["due", "Fee balances today"], ["students", "All students"]].map(([type, text]) => (
-            <a key={type} href={`/admin/reports/export?type=${type}&month=${month}`} className={link}>{text}</a>
-          ))}
-        </p>
-      </Card>
-    </>
+    <ReportsView
+      month={month}
+      monthName={name(month, { month: "long", year: "numeric" })}
+      maxMonth={today().slice(0, 7)}
+      net={{ text: rupees(Math.abs(now.net)), loss: now.net < 0 }}
+      received={rupees(now.received)}
+      salaries={rupees(now.salaries)}
+      other={rupees(now.other)}
+      chart={[...flow].reverse().map((m) => ({
+        label: name(m.month, { month: "short" }),
+        title: name(m.month, { month: "long", year: "numeric" }),
+        values: [m.received, m.salaries + m.other],
+      }))}
+      spending={now.byCategory.map((x) => ({ name: x.category, text: rupees(x.n), share: spent ? x.n / spent : 0 }))}
+      courses={[...courses]
+        .sort((x, y) => received(y.id) - received(x.id))
+        .map((x) => ({
+          name: x.name,
+          active: Number(x.active),
+          admitted: Number(x.admitted),
+          received: rupees(received(x.id)),
+          share: received(x.id) / best,
+          owed: rupees(owed(x.name)),
+        }))}
+      inquiries={{ all: inquiries.all, admitted: Number(inquiries.admitted) }}
+      students={{ active: status("active"), completed: status("completed"), frozen: status("frozen"), dropped: status("dropped") }}
+    />
   );
 }
