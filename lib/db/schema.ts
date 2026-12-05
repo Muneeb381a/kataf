@@ -47,8 +47,14 @@ export const certificates = pgTable("certificates", {
   issuedOn: date("issued_on").notNull().defaultNow(),
   revoked: boolean("revoked").notNull().default(false),
   instituteId: instituteId(),
+  /** Null for certificates issued from the command line before the portal existed. */
+  enrollmentId: integer("enrollment_id"),
+  issuedBy: integer("issued_by"),
+  /** Set when an admin issued it although a rule was not met. */
+  overrideReason: text("override_reason"),
+  revokedReason: text("revoked_reason"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-});
+}, (t) => [uniqueIndex("one_live_certificate").on(t.enrollmentId).where(sql`revoked = false`)]);
 
 export const institutes = pgTable("institutes", {
   id: serial("id").primaryKey(),
@@ -313,3 +319,25 @@ export const submissions = pgTable(
   },
   (t) => [unique().on(t.assignmentId, t.enrollmentId), index().on(t.enrollmentId)],
 );
+
+export const internships = pgTable("internships", {
+  id: serial("id").primaryKey(),
+  instituteId: instituteId(),
+  enrollmentId: integer("enrollment_id").notNull().unique().references(() => enrollments.id),
+  role: text("role").notNull(),
+  mentor: text("mentor").notNull(),
+  startsOn: date("starts_on").notNull(),
+  endsOn: date("ends_on"),
+  status: text("status", { enum: ["running", "completed", "stopped"] }).notNull().default("running"),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+});
+
+/** Tasks given to an intern and the mentor's feedback. */
+export const internshipNotes = pgTable("internship_notes", {
+  id: serial("id").primaryKey(),
+  internshipId: integer("internship_id").notNull().references(() => internships.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["task", "feedback"] }).notNull(),
+  text: text("text").notNull(),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+  createdAt: createdAt(),
+});

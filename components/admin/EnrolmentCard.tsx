@@ -43,6 +43,9 @@ export function EnrolmentCard({ e, course, setBy, account, receipts, attendance,
       <p className="mb-3 text-[13px] text-muted">
         {[`Admitted ${e.admittedOn}`, batchName ?? "no batch yet", e.discount ? `discount ${rupees(e.discount)} (${e.discountReason})` : null, setBy && `fee set by ${setBy}`].filter(Boolean).join(" · ")}
       </p>
+      <p className="mb-3">
+        <Link href={`/admin/results/${e.id}`} className="link-quiet font-medium text-olive">Results, certificate and internship</Link>
+      </p>
       {attendance.percent !== null && (
         <p className="mb-3 text-[15px]">
           Attendance <b>{attendance.percent}%</b> · {attendance.present} present, {attendance.late} late, {attendance.absent} absent, {attendance.leave} leave

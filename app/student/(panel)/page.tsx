@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { Card, Table, Title } from "@/components/admin/ui";
 import { db, schema } from "@/lib/admin/db";
 import { receiptNo } from "@/lib/admin/fees";
 import { overviewOf } from "@/lib/admin/portal";
+import { recordOf } from "@/lib/admin/record";
 import { requireStudent } from "@/lib/admin/student-auth";
 import { rupees } from "@/lib/admin/util";
 
@@ -13,11 +15,17 @@ export default async function StudentHome() {
     db().select().from(schema.institutes).where(eq(schema.institutes.id, student.instituteId)),
   ]);
 
+  // `courses` holds only this student's enrolments, so their ids are safe to look up.
+  const records: NonNullable<Awaited<ReturnType<typeof recordOf>>>[] = [];
+  for (const c of courses) records.push((await recordOf(c.id))!);
+
   return (
     <>
       <Title>{student.name}</Title>
       {!courses.length && <p className="text-muted">You are not enrolled on a course yet.</p>}
-      {courses.map((c) => (
+      {courses.map((c, index) => {
+        const r = records[index];
+        return (
         <Card key={c.id} title={c.course}>
           <p className="mb-3 text-[15px] text-muted">{c.batch ? `${c.batch.name} · ${c.batch.days} · ${c.batch.time}` : "Batch not decided yet"}</p>
 
@@ -40,6 +48,28 @@ export default async function StudentHome() {
             </details>
           )}
 
+          {r.certificate ? (
+            <p className="mt-3 rounded border border-olive bg-olive-tint px-3 py-2 text-[15px]">
+              Certificate <b>{r.certificate.code}</b> ·{" "}
+              <Link href={`/verify/${r.certificate.code}`} className="link-quiet">verify page</Link>
+              <span className="block text-muted">Collect the printed copy from the office.</span>
+            </p>
+          ) : (
+            <details className="mt-3">
+              <summary className="cursor-pointer font-medium text-olive">
+                Certificate: {r.checks.filter((x) => x.ok).length} of {r.checks.length} requirements met
+              </summary>
+              <ul className="mt-2 text-[15px]">
+                {r.checks.map((x) => (
+                  <li key={x.text} className={x.ok ? "text-olive" : "text-brand-red"}>{x.ok ? "✓" : "✗"} {x.text}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {r.internship && (
+            <p className="mt-2 text-[15px]">Internship: <b>{r.internship.role}</b> with {r.internship.mentor} ({r.internship.status})</p>
+          )}
+
           <details className="mt-3">
             <summary className="cursor-pointer font-medium text-olive">
               Syllabus: {c.modules.filter((m) => m.progress?.doneOn).length} of {c.modules.length} modules done
@@ -57,7 +87,8 @@ export default async function StudentHome() {
             </ol>
           </details>
         </Card>
-      ))}
+        );
+      })}
     </>
   );
 }
