@@ -71,12 +71,12 @@ export function Hero() {
               className="slide-in relative pb-16 pt-16 lg:-mr-[max(48px,calc((100vw-1240px)/2+48px))] lg:pb-20"
             >
               <div className="absolute bottom-0 left-0 z-10 hidden w-[46%] -rotate-2 lg:block">
-                <BrowserFrame url="app.kataf.pk/installments">
+                <BrowserFrame url="app.alkausarci.com/installments">
                   <Screen src="installment/01-dashboard" label="Installment Manager dashboard" sizes="340px" />
                 </BrowserFrame>
               </div>
 
-              <BrowserFrame url="app.kataf.pk/printing/dashboard" className="relative lg:ml-[8%]">
+              <BrowserFrame url="app.alkausarci.com/printing/dashboard" className="relative lg:ml-[8%]">
                 <Screen
                   src="printing-erp/01-dashboard"
                   label="Printing ERP dashboard"

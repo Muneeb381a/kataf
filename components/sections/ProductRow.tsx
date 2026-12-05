@@ -95,7 +95,7 @@ export function ProductRow({ product, index }: { product: Product; index: number
         className={`lg:col-span-7 ${flip ? "lg:col-start-1 lg:row-start-1" : ""}`}
       >
         <div className={`${stageClass[product.stage]} relative p-5 pb-14 md:p-10 md:pb-16`}>
-          <BrowserFrame url={`app.kataf.pk/${product.dir}`} tilt>
+          <BrowserFrame url={`app.alkausarci.com/${product.dir}`} tilt>
             <Screen src={shotPath(product)} label={`${product.name} dashboard`} />
           </BrowserFrame>
           <WhatsAppBubble

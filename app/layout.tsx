@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={orgLd} />
         {children}
         {process.env.NODE_ENV === "production" && (
-          <Script defer data-domain={site.domain} src="https://plausible.io/js/script.js" />
+          <Script defer data-domain={site.domain.replace(/^www\./, "")} src="https://plausible.io/js/script.js" />
         )}
       </body>
     </html>

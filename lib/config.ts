@@ -1,6 +1,6 @@
 export const site = {
   name: "Al-Kausar",
-  domain: "kataf.pk", // TODO confirm .pk or .com
+  domain: "www.alkausarci.com",
   whatsapp: "923051015353",
   email: "alkausarcomputerinstitue@gmail.com",
   city: "Islamabad, Pakistan", // TODO confirm address

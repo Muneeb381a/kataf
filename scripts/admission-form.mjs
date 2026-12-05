@@ -4,7 +4,7 @@ import puppeteer from "puppeteer-core";
 import { PDFDocument } from "pdf-lib";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { syllabus, order } from "./syllabus-data.mjs";
-import { site, whatsappDisplay } from "../lib/config.ts";
+import { site, siteUrl, whatsappDisplay } from "../lib/config.ts";
 import { batches } from "../lib/schedule.ts";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -60,6 +60,7 @@ td { height: 5.5mm }
 td.c { text-align: center; width: 9mm }
 .tick { width: 3.7mm; height: 3.7mm; border: .35mm solid var(--g); border-radius: .6mm; display: inline-block; vertical-align: middle }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; align-items: start }
+a { color: var(--g); font-weight: 600; text-decoration: none }
 .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 7.6pt; color: var(--mute); padding-top: 2mm }
 .mini { display: flex; align-items: center; justify-content: space-between; border-bottom: .6mm solid var(--g); padding: 1mm 0 2mm }
 .mini div { display: flex; align-items: center; gap: 3mm }
@@ -122,7 +123,7 @@ const page1 = `<section class="page">${stripes}
   ${sec(4, "Batch and timing", "Separate batches for men and women")}
   <div class="two">${batchTable("men", "Men's batch")}${batchTable("women", "Women's batch")}</div>
 
-  <div class="foot"><span>Page 1 of 2 · Please continue overleaf</span><span>Certificates can be verified online</span></div>
+  <div class="foot"><span>Page 1 of 2 · Please continue overleaf</span><span>Verify certificates: <a href="${siteUrl}/verify">${esc(site.domain)}/verify</a></span></div>
 </section>`;
 
 const page2 = `<section class="page">${stripes}
@@ -142,7 +143,7 @@ const page2 = `<section class="page">${stripes}
     <li><span>I declare that the information given in this form is true and correct. Admission may be cancelled if it is found to be false.</span></li>
     <li><span>I will attend classes regularly and on time, and complete the practical work and projects given to me.</span></li>
     <li><span>I will take care of the institute's computers and property, and behave respectfully with staff and students.</span></li>
-    <li><span>The certificate is awarded after I complete every module and the final project. It carries a unique ID that can be verified online.</span></li>
+    <li><span>The certificate is awarded after I complete every module and the final project. It carries a unique ID that can be verified at <a href="${siteUrl}/verify">${esc(site.domain)}/verify</a>.</span></li>
     <li><span>An internship follows the course. Its dates, hours and terms are explained to me at admission.</span></li>
     <li><span>I have received the fee, instalment and refund terms in writing and read them before paying.</span></li>
   </ol>

@@ -31,7 +31,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const p = getProduct((await params).slug);
   if (!p) notFound();
 
-  const url = `app.kataf.pk/${p.dir}`;
+  const url = `app.alkausarci.com/${p.dir}`;
 
   const appLd = {
     "@context": "https://schema.org",

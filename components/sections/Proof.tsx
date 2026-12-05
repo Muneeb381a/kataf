@@ -22,7 +22,7 @@ export function Proof() {
           <Reveal>
             <article className="mt-14 grid gap-10 border-t border-ink pt-10 lg:grid-cols-12 lg:gap-x-6">
               <div className="lg:col-span-7">
-                <BrowserFrame url={`app.kataf.pk/${featured.slug}`} tilt>
+                <BrowserFrame url={`app.alkausarci.com/${featured.slug}`} tilt>
                   <Screen src={featured.cover} label={featured.coverLabel} />
                 </BrowserFrame>
               </div>

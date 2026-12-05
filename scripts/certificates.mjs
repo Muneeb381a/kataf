@@ -15,7 +15,7 @@ const sql = postgres(url, { max: 1 });
 const [cmd, ...args] = process.argv.slice(2);
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 const makeCode = (year) => `KTF-${year}-${Array.from({ length: 6 }, () => CHARS[randomInt(CHARS.length)]).join("")}`;
-const site = process.env.SITE_URL ?? "https://kataf.pk";
+const site = process.env.SITE_URL ?? "https://www.alkausarci.com";
 
 try {
   if (cmd === "issue") {
