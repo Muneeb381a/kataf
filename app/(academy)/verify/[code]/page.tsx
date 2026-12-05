@@ -51,7 +51,7 @@ export default async function VerifyResult({ params }: { params: Promise<{ code:
             <div className="lg:col-span-5">
               <div className="relative rounded border border-ink bg-paper shadow-frame">
                 <div className="flex items-center gap-4 border-b border-ink bg-olive-tint px-6 py-4">
-                  <AlKausarMark className="h-9 w-auto" />
+                  <AlKausarMark className="h-14 w-14 shrink-0" />
                   <p className="label text-olive-deep">Al-Kausar Computer Institute<br />Certificate of Completion</p>
                 </div>
                 <dl className="px-6">

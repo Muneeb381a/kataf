@@ -11,8 +11,10 @@ const GROUND = 360;
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const SOFT_X = [150, 280, 410];
-const ACAD_X = Array.from({ length: 6 }, (_, i) => 580 + i * 108);
-const XS = [...SOFT_X, ...ACAD_X];
+const ACAD_FROM = 620;
+const ACAD_TO = 1132;
+/** How far (in viewBox units) every second course tag is raised so neighbours do not overlap. */
+const RAISE = 70;
 const HEIGHTS = [240, 290, 260, 190, 250, 205, 280, 225, 262];
 const LEAN = [14, -12, 10, -10, 12, -8, 14, -12, 8];
 const PAIRS = [5, 6, 5, 4, 6, 5, 7, 5, 6];
@@ -152,7 +154,12 @@ function Bird({ x, y, delay = 0 }: { x: number; y: number; delay?: number }) {
 
 export function FieldScene({ items }: { items: FieldItem[] }) {
   const reduce = useReducedMotion();
-  const ordered = [...items.filter((i) => i.group === "software"), ...items.filter((i) => i.group === "academy")];
+  const software = items.filter((i) => i.group === "software");
+  const academy = items.filter((i) => i.group === "academy");
+  const ordered = [...software, ...academy];
+  // Courses share the right side of the field evenly, however many there are.
+  const gap = (ACAD_TO - ACAD_FROM) / Math.max(academy.length - 1, 1);
+  const xs = [...software.map((_, i) => SOFT_X[i]), ...academy.map((_, i) => ACAD_FROM + i * gap)];
 
   return (
     <div className="relative">
@@ -305,30 +312,31 @@ export function FieldScene({ items }: { items: FieldItem[] }) {
             <Stalk
               key={it.href}
               i={i}
-              x={XS[i]}
-              h={HEIGHTS[i]}
-              lean={LEAN[i]}
-              pairs={PAIRS[i]}
+              x={xs[i]}
+              h={HEIGHTS[i % HEIGHTS.length]}
+              lean={LEAN[i % LEAN.length]}
+              pairs={PAIRS[i % PAIRS.length]}
               tone={it.group === "software" ? "ink" : "olive"}
             />
           ))}
         </motion.svg>
 
         {/* garden name-stakes planted beside each stalk once it has grown */}
-        <ul className="pointer-events-none absolute inset-0 hidden md:block">
+        <ul className="pointer-events-none absolute inset-0 hidden lg:block">
           {ordered.map((it, i) => {
-            const bottom = ((H - GROUND + 2) / H) * 100;
+            const raised = it.group === "academy" && (i - software.length) % 2 === 1;
+            const bottom = ((H - GROUND + 2 + (raised ? RAISE : 0)) / H) * 100;
             const delay = 0.15 + i * 0.32 + 2.0;
-            const left = ((XS[i] + 8) / W) * 100;
-            const software = it.group === "software";
+            const left = ((xs[i] + 8) / W) * 100;
+            const isSoftware = it.group === "software";
             const tag = (
               <Link
                 href={it.href}
-                className={`pointer-events-auto relative block w-[98px] rounded-[3px] border px-2 py-1.5 text-center font-mono text-[10.5px] uppercase leading-tight tracking-[0.05em] shadow-[2px_2px_0_#14130F] transition-transform hover:-translate-y-0.5 after:absolute after:left-1/2 after:top-full after:h-[26px] after:w-[3px] after:-translate-x-1/2 after:bg-olive-tint after:content-[''] ${
-                  software ? "border-ink bg-ink text-paper" : "border-ink bg-paper text-ink"
-                }`}
+                className={`pointer-events-auto relative block w-[98px] rounded-[3px] border px-2 py-1.5 text-center font-mono text-[10.5px] uppercase leading-tight tracking-[0.05em] shadow-[2px_2px_0_#14130F] transition-transform hover:-translate-y-0.5 after:absolute after:left-1/2 after:top-full after:w-[3px] after:-translate-x-1/2 after:bg-olive-tint after:content-[''] ${
+                  isSoftware ? "border-ink bg-ink text-paper" : "border-ink bg-paper text-ink"
+                } ${raised ? "after:h-[86px] xl:after:h-[98px]" : "after:h-[26px]"}`}
               >
-                <span className={`block text-[9px] ${software ? "text-olive-tint" : "text-olive"}`}>
+                <span className={`block text-[9px] ${isSoftware ? "text-olive-tint" : "text-olive"}`}>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {it.name}

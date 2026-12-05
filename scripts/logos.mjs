@@ -1,47 +1,28 @@
-// Prepares the Al-Kausar logo files: trims the empty margin, sizes them for the web and makes a light version for dark backgrounds.
-// Usage: node scripts/logos.mjs <mark.png> <full.png>
+// Prepares the Al-Kausar logo files from the round badge artwork (transparent PNG).
+// The badge sits on a white disc so it stays readable on dark backgrounds.
+// Usage: node scripts/logos.mjs <badge.png>
 import sharp from "sharp";
 
-const [markSrc, fullSrc] = process.argv.slice(2);
-const out = "public/logo";
+const src = process.argv[2];
+if (!src) throw new Error("Pass the path of the logo PNG");
 
-async function prep(src, width, name) {
-  const { data, info } = await sharp(src)
-    .ensureAlpha()
-    .trim({ background: { r: 255, g: 255, b: 255, alpha: 0 }, threshold: 12 })
-    .resize({ width })
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const { width: w, height: h } = info;
-  const img = () => sharp(Buffer.from(data), { raw: { width: w, height: h, channels: 4 } });
+const SIZE = 800;
+const disc = Buffer.from(
+  `<svg width="${SIZE}" height="${SIZE}"><circle cx="${SIZE / 2}" cy="${SIZE / 2}" r="${SIZE / 2}" fill="#ffffff"/></svg>`,
+);
+const art = await sharp(src)
+  .trim({ threshold: 5 })
+  .resize({ width: SIZE - 24, height: SIZE - 24, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+  .png()
+  .toBuffer();
+const badge = await sharp(disc).composite([{ input: art, gravity: "centre" }]).png().toBuffer();
 
-  // make near-white opaque pixels transparent (the source may carry a white background)
-  const clean = Buffer.from(data);
-  const light = Buffer.from(data);
-  for (let i = 0; i < clean.length; i += 4) {
-    const [r, g, b, a] = [clean[i], clean[i + 1], clean[i + 2], clean[i + 3]];
-    const whiteness = Math.min(r, g, b);
-    if (a > 0 && whiteness > 235) {
-      clean[i + 3] = 0;
-      light[i + 3] = 0;
-      continue;
-    }
-    // soft edge: fade pixels that are partly white
-    const fade = whiteness > 170 ? Math.round(255 * (1 - (whiteness - 170) / 65)) : 255;
-    clean[i + 3] = Math.min(a, fade);
-    light[i + 3] = Math.min(a, fade);
-    const dark = g < 120; // dark green; the leaf green is brighter
-    if (dark) {
-      light[i] = 245; light[i + 1] = 240; light[i + 2] = 227; // paper
-    } else {
-      light[i] = 150; light[i + 1] = 214; light[i + 2] = 60; // leaf green, lifted for dark backgrounds
-    }
-  }
-  const raw = (buf) => sharp(buf, { raw: { width: w, height: h, channels: 4 } });
-  await raw(clean).png({ compressionLevel: 9 }).toFile(`${out}/${name}.png`);
-  await raw(light).png({ compressionLevel: 9 }).toFile(`${out}/${name}-light.png`);
-  console.log(name, w, h);
+for (const [file, size] of [
+  ["public/logo/alkausar.png", 800],
+  ["public/logo/alkausar-mark.png", 320],
+  ["app/icon.png", 256],
+  ["app/apple-icon.png", 180],
+]) {
+  await sharp(badge).resize(size, size).png({ compressionLevel: 9 }).toFile(file);
+  console.log(file, size);
 }
-
-await prep(markSrc, 640, "alkausar-mark");
-await prep(fullSrc, 1100, "alkausar");

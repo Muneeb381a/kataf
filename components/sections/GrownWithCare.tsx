@@ -52,8 +52,8 @@ export function GrownWithCare() {
         <FieldScene items={items} />
       </div>
 
-      {/* phones: tags are too small on the scene, so list them under the soil */}
-      <div className="bg-ink md:hidden">
+      {/* phones and tablets: tags are too small on the scene, so list them under the soil */}
+      <div className="bg-ink lg:hidden">
         <ul className="wrap on-dark grid grid-cols-2 gap-x-4 gap-y-2 pb-10 pt-4 text-[15px] text-paper">
           {items.map((it) => (
             <li key={it.href}>

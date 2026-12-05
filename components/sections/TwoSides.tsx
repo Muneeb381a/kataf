@@ -15,7 +15,7 @@ export function TwoSides() {
         aria-hidden="true"
         className="absolute left-1/2 top-24 z-20 hidden h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full border border-ink bg-paper text-olive shadow-[4px_4px_0_#14130F] lg:flex"
       >
-        <AlKausarMark className="h-7 w-auto" />
+        <AlKausarMark className="h-[60px] w-[60px]" />
       </div>
 
       {/* Build */}

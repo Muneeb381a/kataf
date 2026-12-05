@@ -14,8 +14,6 @@ if (!chrome) throw new Error("Chrome or Edge not found");
 
 const dataUri = (f) => "data:image/png;base64," + readFileSync(f).toString("base64");
 const logoFull = dataUri("public/logo/alkausar.png");
-const markPath = readFileSync("components/ui/Logo.tsx", "utf8").match(/MARK_PATH =\s*\n?\s*"([^"]+)"/)[1];
-const mark = (w = 26, h = 24) => `<svg viewBox="70 70 1270 1180" width="${w}" height="${h}"><path fill="currentColor" fill-rule="evenodd" d="${markPath}"/></svg>`;
 
 // ---- derived numbers -------------------------------------------------------
 const courses = order
@@ -103,7 +101,7 @@ const stat = (n, l) => `<div><b>${n}</b><span class="mono">${l}</span></div>`;
 
 const cover = `<section class="cover">
   <div class="sun"></div><div class="sun2"></div>
-  <div style="position:relative;display:inline-flex;align-items:center;gap:6mm"><div style="background:var(--paper);border-radius:2mm;padding:5mm 7mm"><img src="${logoFull}" style="height:30mm;display:block"></div><span class="mono" style="border:.3mm solid var(--paper);padding:1mm 2.5mm;border-radius:1mm">Academy</span></div>
+  <div style="position:relative;display:inline-flex;align-items:center;gap:6mm"><img src="${logoFull}" style="height:44mm;display:block"><span class="mono" style="border:.3mm solid var(--paper);padding:1mm 2.5mm;border-radius:1mm">Academy</span></div>
   <div class="big serif">Course<br/>Syllabus<br/><i>${new Date().getFullYear()}</i></div>
   <p style="font-size:12.5pt;margin-top:12mm;max-width:108mm;line-height:1.5;position:relative;color:#f6e6c9">${courses.length} hands-on courses, beginner and advanced, with weekly plans, estimated durations, projects and an internship for every course.</p>
   <div class="mono" style="position:absolute;left:22mm;bottom:20mm;color:#f6e6c9">${esc(site.city)} · ${esc(site.domain)}</div>
@@ -215,7 +213,7 @@ const courseHtml = (c) => {
 };
 
 const back = `<section style="background:var(--deep);color:var(--paper);padding:22mm 22mm;height:297mm">
-  <div style="background:var(--paper);display:inline-block;border-radius:2mm;padding:4mm 6mm;margin-bottom:14mm"><img src="${logoFull}" style="height:24mm;display:block"></div>
+  <img src="${logoFull}" style="height:40mm;display:block;margin-bottom:12mm">
   <p class="mono" style="color:var(--wheat)">Join the Academy</p>
   <h2 class="serif" style="font-size:38pt;line-height:1.02;margin-top:5mm;max-width:150mm">Ready to start? <i style="color:var(--wheat)">Apply.</i></h2>
   <p style="font-size:11.5pt;margin-top:6mm;max-width:130mm;color:#f6e6c9">Send the admission form on our website or message us on WhatsApp. We reply with the fee, the next batch dates and what to bring, in writing, before you decide.</p>
@@ -274,8 +272,8 @@ pages.forEach((p, i) => {
   const { width } = p.getSize();
   const grey = rgb(0.42, 0.35, 0.28);
   const mh = 15;
-  p.drawImage(markImg, { x: 45, y: 17, width: mh * (640 / 345), height: mh });
-  p.drawText("AL-KAUSAR COMPUTER INSTITUTE  -  SYLLABUS", { x: 45 + mh * (640 / 345) + 8, y: 22, size: 7, font, color: grey });
+  p.drawImage(markImg, { x: 45, y: 17, width: mh, height: mh });
+  p.drawText("AL-KAUSAR COMPUTER INSTITUTE  -  SYLLABUS", { x: 45 + mh + 8, y: 22, size: 7, font, color: grey });
   const n = `${i + 1} / ${total}`;
   p.drawText(n, { x: width - 45 - font.widthOfTextAtSize(n, 7), y: 22, size: 7, font, color: grey });
 });

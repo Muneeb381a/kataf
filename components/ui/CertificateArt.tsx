@@ -16,7 +16,7 @@ export function CertificateArt({ course = "Course name", className = "" }: { cou
       </text>
 
       {/* mark */}
-      <image href="/logo/alkausar-mark.png" x="214" y="38" width="52" height="28" />
+      <image href="/logo/alkausar-mark.png" x="220" y="31" width="40" height="40" />
       <text x="240" y="80" textAnchor="middle" className="fill-ink font-serif" fontSize="11.5" fontWeight="600" letterSpacing="1.5">
         AL-KAUSAR COMPUTER INSTITUTE
       </text>
@@ -55,9 +55,7 @@ export function CertificateArt({ course = "Course name", className = "" }: { cou
       <text x="378" y="308" textAnchor="middle" className="fill-muted font-mono" fontSize="7.5" letterSpacing="1.5">
         DIRECTOR
       </text>
-      <circle cx="240" cy="292" r="19" className="fill-olive" />
-      <circle cx="240" cy="292" r="15" className="fill-none stroke-paper" strokeWidth="0.8" />
-      <image href="/logo/alkausar-mark-light.png" x="230" y="285" width="20" height="10.8" />
+      <image href="/logo/alkausar-mark.png" x="220" y="272" width="40" height="40" />
     </svg>
   );
 }

@@ -30,7 +30,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
 
         <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-12 lg:gap-x-6">
           <aside className="lg:col-span-4">
-            <AlKausarLogo className="mb-8 h-20 w-auto" />
+            <AlKausarLogo className="mb-8 h-28 w-28" />
             <ol className="border-t border-ink">
               {steps.map((s, i) => (
                 <li key={s.t} className="grid grid-cols-[3rem_1fr] border-b border-line py-5">

@@ -9,7 +9,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const chrome = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
 if (!chrome) throw new Error("Chrome or Edge not found");
 const uri = (f) => "data:image/png;base64," + readFileSync(f).toString("base64");
-const logoLight = uri("public/logo/alkausar-light.png");
+const logoLight = uri("public/logo/alkausar.png");
 
 const courses = order.map((s) => syllabus.find((c) => c.slug === s)).map((c) => ({ ...c, weeks: c.modules.reduce((n, x) => n + x.weeks, 0) }));
 const row = (c) => `<li><span>${esc(c.name)}</span><b>${c.weeks} wk</b></li>`;
@@ -28,8 +28,8 @@ body { width: 210mm; height: 297mm; overflow: hidden; font-family: 'Outfit', san
 .sun { position: absolute; border-radius: 50%; background: var(--wheat) }
 .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(251,242,223,.09) 1px, transparent 1.2px); background-size: 6mm 6mm }
 .leaf { position: absolute; right: -30mm; top: 70mm; width: 150mm }
-.head { position: absolute; left: 14mm; right: 14mm; top: 12mm; display: flex; justify-content: space-between; align-items: center }
-.head img { height: 33mm; display: block }
+.head { position: absolute; left: 14mm; right: 14mm; top: 7mm; display: flex; justify-content: space-between; align-items: center }
+.head img { height: 42mm; display: block }
 .pill { border: .35mm solid var(--wheat); color: var(--wheat); padding: 1.6mm 4mm; border-radius: 10mm }
 .hero { position: absolute; left: 14mm; top: 52mm; width: 150mm }
 .kick { display: inline-flex; align-items: center; gap: 2.4mm; color: var(--leaf2) }

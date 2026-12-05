@@ -13,7 +13,7 @@ export function Footer({ variant = "software" }: { variant?: "software" | "acade
         <div className="md:col-span-4">
           {academy ? (
             <>
-              <AlKausarLogo light className="h-24 w-auto" />
+              <AlKausarLogo className="h-28 w-28" />
               <p className="label mt-4 text-wheat">Academy</p>
             </>
           ) : (
