@@ -1,4 +1,4 @@
-import { boolean, date, integer, jsonb, pgTable, serial, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgTable, serial, text, timestamp, unique } from "drizzle-orm/pg-core";
 
 /**
  * Every record carries institute_id so the system can later serve other institutes.
@@ -157,5 +157,60 @@ export const auditLog = pgTable("audit_log", {
   entity: text("entity").notNull(),
   entityId: integer("entity_id"),
   details: jsonb("details"),
+  createdAt: createdAt(),
+});
+
+/** What a student owes, line by line. `manual` lines were added by hand and survive a fee change. */
+export const charges = pgTable(
+  "charges",
+  {
+    id: serial("id").primaryKey(),
+    instituteId: instituteId(),
+    enrollmentId: integer("enrollment_id").notNull().references(() => enrollments.id),
+    kind: text("kind", { enum: ["admission", "course", "certificate", "other"] }).notNull(),
+    label: text("label").notNull(),
+    amount: integer("amount").notNull(),
+    dueOn: date("due_on").notNull(),
+    manual: boolean("manual").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.enrollmentId)],
+);
+
+/** Money received. Never deleted or edited: a wrong receipt is cancelled, with who and why. */
+export const receipts = pgTable(
+  "receipts",
+  {
+    id: serial("id").primaryKey(),
+    instituteId: instituteId(),
+    number: integer("number").notNull(),
+    enrollmentId: integer("enrollment_id").notNull().references(() => enrollments.id),
+    amount: integer("amount").notNull(),
+    method: text("method").notNull(),
+    txnRef: text("txn_ref"),
+    paidOn: date("paid_on").notNull(),
+    remarks: text("remarks"),
+    /** Balance and next due date as they stood when printed, so a reprint matches the original. */
+    balanceAfter: integer("balance_after").notNull(),
+    nextDueOn: date("next_due_on"),
+    receivedBy: integer("received_by").notNull().references(() => users.id),
+    createdAt: createdAt(),
+    cancelRequestedBy: integer("cancel_requested_by").references(() => users.id),
+    cancelReason: text("cancel_reason"),
+    cancelledBy: integer("cancelled_by").references(() => users.id),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+  },
+  (t) => [unique().on(t.instituteId, t.number), index().on(t.enrollmentId), index().on(t.instituteId, t.paidOn)],
+);
+
+/** The counted cash at the end of a day. A later count for the same day is a new row. */
+export const dayClosings = pgTable("day_closings", {
+  id: serial("id").primaryKey(),
+  instituteId: instituteId(),
+  day: date("day").notNull(),
+  expectedCash: integer("expected_cash").notNull(),
+  countedCash: integer("counted_cash").notNull(),
+  note: text("note"),
+  closedBy: integer("closed_by").notNull().references(() => users.id),
   createdAt: createdAt(),
 });

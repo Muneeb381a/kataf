@@ -8,6 +8,13 @@
       "when": 1796459095479,
       "tag": "0000_brainy_may_parker",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796460510251,
+      "tag": "0001_awesome_silverclaw",
+      "breakpoints": true
     }
   ]
 }

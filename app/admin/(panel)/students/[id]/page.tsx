@@ -1,20 +1,22 @@
 import { notFound } from "next/navigation";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { EnrolFields } from "@/components/admin/EnrolFields";
+import { EnrolmentCard } from "@/components/admin/EnrolmentCard";
 import { StudentFields } from "@/components/admin/StudentFields";
-import { Card, Select, Table, Title, grid } from "@/components/admin/ui";
+import { Card, Select, Title, grid } from "@/components/admin/ui";
+import { accountOf } from "@/lib/admin/accounts";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { enrolOptions } from "@/lib/admin/options";
-import { rupees, today } from "@/lib/admin/util";
+import { today } from "@/lib/admin/util";
 import { addEnrolment, updateStudent } from "../actions";
 
 export default async function Student({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const studentId = Number((await params).id);
   if (!Number.isInteger(studentId) || studentId < 1 || studentId > 2_147_483_647) notFound();
-  const { students: s, enrollments: e, courses: c, batches: b, users: u } = schema;
+  const { students: s, enrollments: e, courses: c, batches: b, users: u, receipts: r } = schema;
   const [student] = await db().select().from(s).where(and(eq(s.id, studentId), eq(s.instituteId, user.instituteId)));
   if (!student) notFound();
   const [taken, options] = await Promise.all([
@@ -28,6 +30,10 @@ export default async function Student({ params }: { params: Promise<{ id: string
       .orderBy(asc(e.id)),
     enrolOptions(user.instituteId),
   ]);
+  const [accounts, paidSlips] = await Promise.all([
+    Promise.all(taken.map((t) => accountOf(db(), t.e.id))),
+    taken.length ? db().select().from(r).where(inArray(r.enrollmentId, taken.map((t) => t.e.id))).orderBy(desc(r.id)) : Promise.resolve([]),
+  ]);
 
   return (
     <>
@@ -35,28 +41,23 @@ export default async function Student({ params }: { params: Promise<{ id: string
         {student.name} <span className="text-[18px] text-muted">{student.rollNo}</span>
       </Title>
 
-      <Card title="Courses and agreed fee">
-        <Table
-          empty="Not enrolled on any course."
-          head={["Course", "Batch", "Admitted", "Admission", "Course fee", "Discount", "Payable", "Instalments", "Set by"]}
-          rows={taken.map((t) => [
-            t.course,
-            t.batch ?? "—",
-            t.e.admittedOn,
-            rupees(t.e.admissionFee),
-            rupees(t.e.courseFee),
-            t.e.discount ? (
-              <span key="d">
-                {rupees(t.e.discount)}
-                <small className="block text-muted">{t.e.discountReason}</small>
-              </span>
-            ) : "—",
-            <b key="p">{rupees(t.e.admissionFee + t.e.courseFee - t.e.discount)}</b>,
-            t.e.installments,
-            t.by ?? "—",
-          ])}
+      {taken.map((t, i) => (
+        <EnrolmentCard
+          key={t.e.id}
+          e={t.e}
+          course={t.course}
+          setBy={t.by}
+          batchName={t.batch}
+          account={accounts[i]}
+          receipts={paidSlips.filter((x) => x.enrollmentId === t.e.id)}
+          batches={options.batches.filter((x) => x.courseId === t.e.courseId)}
+          isAdmin={user.role === "admin"}
+          today={today()}
         />
-        <details className="mt-4">
+      ))}
+
+      <Card>
+        <details open={!taken.length}>
           <summary className="cursor-pointer font-medium text-olive">+ Add another course</summary>
           <ActionForm action={addEnrolment} submit="Add course" className={`mt-3 ${grid}`}>
             <input type="hidden" name="studentId" value={student.id} />

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, count, eq, like, ne, sql } from "drizzle-orm";
 import { z } from "zod";
+import { writeSchedule, type Tx } from "@/lib/admin/accounts";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { amount, audit, id, optional, optionalDate, parse, required, today, type FormState } from "@/lib/admin/util";
@@ -37,13 +38,28 @@ const enrolment = {
 };
 
 type Enrolment = z.infer<z.ZodObject<typeof enrolment>>;
-type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
 
 class Rejected extends Error {}
 
-/** Checks the course, batch, seats and discount, then writes the enrolment. */
+/** Throws when the batch is wrong for this course or student, or has no seat. */
+async function checkBatch(tx: Tx, instituteId: number, batchId: number, courseId: number, gender: "male" | "female") {
+  const { batches, enrollments, students } = schema;
+  // Lock the batch row so two admissions cannot take the last seat together.
+  const [batch] = await tx.select().from(batches).where(and(eq(batches.id, batchId), eq(batches.instituteId, instituteId))).for("update");
+  if (!batch || batch.courseId !== courseId) throw new Rejected("That batch is not for this course.");
+  if (batch.status === "finished") throw new Rejected("That batch has finished.");
+  if ((batch.gender === "men") !== (gender === "male")) throw new Rejected(`That is a ${batch.gender}'s batch.`);
+  const [taken] = await tx
+    .select({ n: count() })
+    .from(enrollments)
+    .innerJoin(students, eq(students.id, enrollments.studentId))
+    .where(and(eq(enrollments.batchId, batch.id), ne(students.status, "dropped")));
+  if (taken.n >= batch.seats) throw new Rejected("That batch is full.");
+}
+
+/** Checks the course, batch, seats and discount, then writes the enrolment and its fee schedule. */
 async function enrol(tx: Tx, user: { id: number; instituteId: number }, studentId: number, gender: "male" | "female", e: Enrolment) {
-  const { courses, batches, enrollments, students } = schema;
+  const { courses, enrollments } = schema;
   const [course] = await tx.select().from(courses).where(and(eq(courses.id, e.courseId), eq(courses.instituteId, user.instituteId)));
   if (!course) throw new Rejected("Course not found.");
   if (e.discount > e.courseFee + e.admissionFee) throw new Rejected("Discount is more than the fee.");
@@ -52,21 +68,10 @@ async function enrol(tx: Tx, user: { id: number; instituteId: number }, studentI
   const [twice] = await tx.select({ n: count() }).from(enrollments).where(and(eq(enrollments.studentId, studentId), eq(enrollments.courseId, e.courseId)));
   if (twice.n) throw new Rejected("This student is already enrolled on this course.");
 
-  if (e.batchId) {
-    // Lock the batch row so two admissions cannot take the last seat together.
-    const [batch] = await tx.select().from(batches).where(and(eq(batches.id, e.batchId), eq(batches.instituteId, user.instituteId))).for("update");
-    if (!batch || batch.courseId !== e.courseId) throw new Rejected("That batch is not for this course.");
-    if (batch.status === "finished") throw new Rejected("That batch has finished.");
-    if ((batch.gender === "men") !== (gender === "male")) throw new Rejected(`That is a ${batch.gender}'s batch.`);
-    const [taken] = await tx
-      .select({ n: count() })
-      .from(enrollments)
-      .innerJoin(students, eq(students.id, enrollments.studentId))
-      .where(and(eq(enrollments.batchId, batch.id), ne(students.status, "dropped")));
-    if (taken.n >= batch.seats) throw new Rejected("That batch is full.");
-  }
+  if (e.batchId) await checkBatch(tx, user.instituteId, e.batchId, e.courseId, gender);
 
-  await tx.insert(enrollments).values({ ...e, studentId, instituteId: user.instituteId, feeSetBy: user.id });
+  const [row] = await tx.insert(enrollments).values({ ...e, studentId, instituteId: user.instituteId, feeSetBy: user.id }).returning();
+  await writeSchedule(tx, row);
 }
 
 export async function admit(_: FormState, form: FormData): Promise<FormState> {
@@ -138,4 +143,32 @@ export async function addEnrolment(_: FormState, form: FormData): Promise<FormSt
   await audit(user, "enrol", "student", studentId, e);
   revalidatePath(`/admin/students/${studentId}`);
   return { ok: "Course added." };
+}
+
+export async function changeBatch(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const { data, error } = parse(z.object({ enrollmentId: id, batchId: enrolment.batchId }), form);
+  if (!data) return { error };
+  const { enrollments: e, students: s } = schema;
+  let studentId = 0;
+  try {
+    await db().transaction(async (tx) => {
+      const [row] = await tx
+        .select({ e, gender: s.gender })
+        .from(e)
+        .innerJoin(s, eq(s.id, e.studentId))
+        .where(and(eq(e.id, data.enrollmentId), eq(e.instituteId, user.instituteId)));
+      if (!row) throw new Rejected("Enrolment not found.");
+      studentId = row.e.studentId;
+      if (data.batchId === row.e.batchId) return;
+      if (data.batchId) await checkBatch(tx, user.instituteId, data.batchId, row.e.courseId, row.gender);
+      await tx.update(e).set({ batchId: data.batchId }).where(eq(e.id, row.e.id));
+    });
+  } catch (err) {
+    if (err instanceof Rejected) return { error: err.message };
+    throw err;
+  }
+  await audit(user, "batch", "enrollment", data.enrollmentId, { batchId: data.batchId });
+  revalidatePath(`/admin/students/${studentId}`);
+  return { ok: "Batch saved." };
 }

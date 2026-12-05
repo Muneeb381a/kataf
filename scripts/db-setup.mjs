@@ -4,6 +4,7 @@ import postgres from "postgres";
 import { courses } from "../lib/courses.ts";
 import { syllabus } from "./syllabus-data.mjs";
 import { site } from "../lib/config.ts";
+import { schedule } from "../lib/admin/fees.ts";
 
 const url = process.env.DATABASE_URL || process.env.NEONDATABASE_URL;
 if (!url) throw new Error("No database URL. Put DATABASE_URL in .env first.");
@@ -18,6 +19,13 @@ try {
       on conflict (institute_id, slug) do nothing returning id`;
     added += r.length;
   }
+  // Admissions made before fees existed get their fee schedule now.
+  const missing = await sql`select id, institute_id, admitted_on::text as "admittedOn", admission_fee as "admissionFee", course_fee as "courseFee", discount, installments
+    from enrollments e where not exists (select 1 from charges c where c.enrollment_id = e.id)`;
+  for (const e of missing)
+    for (const l of schedule(e))
+      await sql`insert into charges (institute_id, enrollment_id, kind, label, amount, due_on) values (${e.institute_id}, ${e.id}, ${l.kind}, ${l.label}, ${l.amount}, ${l.dueOn})`;
+  console.log(`Fee schedules added: ${missing.length}.`);
   console.log(`Institute ready. Courses added: ${added}.`);
 } finally {
   await sql.end();
