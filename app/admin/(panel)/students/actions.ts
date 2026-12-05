@@ -7,7 +7,9 @@ import { z } from "zod";
 import { writeSchedule, type Tx } from "@/lib/admin/accounts";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
-import { amount, audit, id, optional, optionalDate, parse, required, today, type FormState } from "@/lib/admin/util";
+import { temporaryPassword } from "@/lib/admin/student-auth";
+import { amount, audit, id, optional, optionalDate, optionalEmail, parse, required, today, type FormState } from "@/lib/admin/util";
+import { hashPassword } from "@/lib/server/password";
 
 const person = {
   name: required("Student name"),
@@ -17,7 +19,7 @@ const person = {
   whatsapp: optional,
   cnic: optional,
   dob: optionalDate,
-  email: optional,
+  email: optionalEmail,
   address: optional,
   city: optional,
   qualification: optional,
@@ -40,6 +42,15 @@ const enrolment = {
 type Enrolment = z.infer<z.ZodObject<typeof enrolment>>;
 
 class Rejected extends Error {}
+
+/** The email is the portal login, so it must belong to one student only. */
+async function emailTaken(email: string | null, studentId = 0) {
+  if (!email) return false;
+  const s = schema.students;
+  const [row] = await db().select({ id: s.id }).from(s).where(and(sql`lower(${s.email}) = ${email}`, ne(s.id, studentId)));
+  return Boolean(row);
+}
+const emailError = { error: "Another student already uses this email." };
 
 /** Throws when the batch is wrong for this course or student, or has no seat. */
 async function checkBatch(tx: Tx, instituteId: number, batchId: number, courseId: number, gender: "male" | "female") {
@@ -82,6 +93,8 @@ export async function admit(_: FormState, form: FormData): Promise<FormState> {
   const { inquiryId, courseId, batchId, admittedOn, admissionFee, courseFee, discount, discountReason, installments, ...details } = data;
   const e = { courseId, batchId, admittedOn, admissionFee, courseFee, discount, discountReason, installments };
 
+  if (await emailTaken(details.email)) return emailError;
+
   let studentId = 0;
   try {
     await db().transaction(async (tx) => {
@@ -120,7 +133,15 @@ export async function updateStudent(_: FormState, form: FormData): Promise<FormS
   if (!data) return { error };
   const { id: studentId, ...values } = data;
   const s = schema.students;
-  await db().update(s).set(values).where(and(eq(s.id, studentId), eq(s.instituteId, user.instituteId)));
+  const mine = and(eq(s.id, studentId), eq(s.instituteId, user.instituteId));
+  const [was] = await db().select({ email: s.email }).from(s).where(mine);
+  if (!was) return { error: "Student not found." };
+  if (await emailTaken(values.email, studentId)) return emailError;
+  await db().update(s).set(values).where(mine);
+  // A changed login or a dropped student is signed out of the portal at once.
+  if (was.email?.toLowerCase() !== values.email || values.status === "dropped") {
+    await db().delete(schema.studentSessions).where(eq(schema.studentSessions.studentId, studentId));
+  }
   await audit(user, "update", "student", studentId, { status: values.status });
   revalidatePath(`/admin/students/${studentId}`);
   return { ok: "Saved." };
@@ -171,4 +192,30 @@ export async function changeBatch(_: FormState, form: FormData): Promise<FormSta
   await audit(user, "batch", "enrollment", data.enrollmentId, { batchId: data.batchId });
   revalidatePath(`/admin/students/${studentId}`);
   return { ok: "Batch saved." };
+}
+
+/** Gives the student a new temporary password. It is shown once and only its hash is stored. */
+export async function givePortalAccess(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const { data, error } = parse(z.object({ studentId: id, step: z.enum(["issue", "disable"]) }), form);
+  if (!data) return { error };
+  const { students: s, studentAccounts: a, studentSessions: t } = schema;
+  const [student] = await db().select().from(s).where(and(eq(s.id, data.studentId), eq(s.instituteId, user.instituteId)));
+  if (!student) return { error: "Student not found." };
+
+  let message = "Portal access turned off.";
+  if (data.step === "issue") {
+    if (!student.email) return { error: "Add the student's email under Details first." };
+    if (student.status === "dropped") return { error: "A dropped student cannot have portal access." };
+    const password = temporaryPassword();
+    const values = { passwordHash: await hashPassword(password), mustChange: true, active: true, updatedAt: new Date() };
+    await db().insert(a).values({ ...values, studentId: student.id }).onConflictDoUpdate({ target: a.studentId, set: values });
+    message = `Temporary password: ${password} (shown only now). Login: ${student.email} at /student/login`;
+  } else {
+    await db().update(a).set({ active: false, updatedAt: new Date() }).where(eq(a.studentId, student.id));
+  }
+  await db().delete(t).where(eq(t.studentId, student.id));
+  await audit(user, `portal-${data.step}`, "student", student.id);
+  revalidatePath(`/admin/students/${student.id}`);
+  return { ok: message };
 }

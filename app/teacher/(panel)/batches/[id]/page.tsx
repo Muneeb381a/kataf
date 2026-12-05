@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { ActionForm } from "@/components/admin/ActionForm";
+import { AssignmentFields } from "@/components/admin/AssignmentFields";
 import { Card, Input, Select, Table, Title, inputCls } from "@/components/admin/ui";
 import { marks } from "@/lib/admin/attendance";
 import { requireMember } from "@/lib/admin/auth";
@@ -9,6 +10,7 @@ import { batchFor, modulesOf, rosterOf, summariesFor } from "@/lib/admin/registe
 import { today } from "@/lib/admin/util";
 import { earliestFor } from "@/lib/admin/window";
 import { removeClass, saveClass, saveModule } from "./actions";
+import { addAssignment } from "./assignments/actions";
 
 export default async function BatchRegister({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ date?: string }> }) {
   const user = await requireMember();
@@ -39,6 +41,14 @@ export default async function BatchRegister({ params, searchParams }: { params: 
   // Active students admitted by that day, plus anyone already marked in that class.
   const list = roster.filter((s) => savedMark.has(s.enrollmentId) || (s.status === "active" && s.admittedOn <= date));
   const summaries = await summariesFor(list.map((s) => s.enrollmentId));
+  const { assignments: g, submissions: w } = schema;
+  const given = await db()
+    .select({ id: g.id, title: g.title, dueOn: g.dueOn, waiting: sql<string>`count(*) filter (where ${w.status} = 'submitted')` })
+    .from(g)
+    .leftJoin(w, eq(w.assignmentId, g.id))
+    .where(eq(g.batchId, batch.id))
+    .groupBy(g.id)
+    .orderBy(desc(g.dueOn), desc(g.id));
   const modules = modulesOf(slug);
   const byName = new Map(progress.map((p) => [p.name, p]));
   const finished = modules.filter((name) => byName.get(name)?.doneOn).length;
@@ -97,6 +107,25 @@ export default async function BatchRegister({ params, searchParams }: { params: 
             </ActionForm>
           </details>
         )}
+      </Card>
+
+      <Card title="Assignments">
+        <Table
+          empty="No assignments yet."
+          head={["Assignment", "Due", "To check"]}
+          rows={given.map((x) => [
+            <Link key="l" href={`/teacher/batches/${batch.id}/assignments/${x.id}`} className="link-quiet font-medium">{x.title}</Link>,
+            x.dueOn,
+            Number(x.waiting) || "—",
+          ])}
+        />
+        <details className="mt-3">
+          <summary className="cursor-pointer font-medium text-olive">+ New assignment</summary>
+          <ActionForm action={addAssignment} submit="Give assignment" resetOnOk className="mt-3 grid gap-3">
+            <input type="hidden" name="batchId" value={batch.id} />
+            <AssignmentFields />
+          </ActionForm>
+        </details>
       </Card>
 
       <Card title={`Syllabus · ${finished} of ${modules.length} modules done`}>

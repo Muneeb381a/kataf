@@ -11,7 +11,7 @@ import { db, schema } from "@/lib/admin/db";
 import { enrolOptions } from "@/lib/admin/options";
 import { summariesFor } from "@/lib/admin/register";
 import { today } from "@/lib/admin/util";
-import { addEnrolment, updateStudent } from "../actions";
+import { addEnrolment, givePortalAccess, updateStudent } from "../actions";
 
 export default async function Student({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -20,6 +20,7 @@ export default async function Student({ params }: { params: Promise<{ id: string
   const { students: s, enrollments: e, courses: c, batches: b, users: u, receipts: r } = schema;
   const [student] = await db().select().from(s).where(and(eq(s.id, studentId), eq(s.instituteId, user.instituteId)));
   if (!student) notFound();
+  const [account] = await db().select().from(schema.studentAccounts).where(eq(schema.studentAccounts.studentId, studentId));
   const [taken, options] = await Promise.all([
     db()
       .select({ e, course: c.name, batch: b.name, by: u.name })
@@ -67,6 +68,28 @@ export default async function Student({ params }: { params: Promise<{ id: string
             <EnrolFields {...options} date={today()} />
           </ActionForm>
         </details>
+      </Card>
+
+      <Card title="Student portal">
+        <p className="mb-3 text-[15px]">
+          {!student.email
+            ? "Add an email under Details to give portal access."
+            : !account?.active
+              ? `No access yet. Login will be ${student.email}.`
+              : `Access is on for ${student.email}${account.mustChange ? " (temporary password not changed yet)" : ""}.`}
+        </p>
+        <div className="grid gap-3">
+          <ActionForm action={givePortalAccess} submit={account?.active ? "New temporary password" : "Give portal access"}>
+            <input type="hidden" name="studentId" value={student.id} />
+            <input type="hidden" name="step" value="issue" />
+          </ActionForm>
+          {account?.active && (
+            <ActionForm action={givePortalAccess} submit="Turn off access">
+              <input type="hidden" name="studentId" value={student.id} />
+              <input type="hidden" name="step" value="disable" />
+            </ActionForm>
+          )}
+        </div>
       </Card>
 
       <Card title="Details">

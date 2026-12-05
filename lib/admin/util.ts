@@ -17,6 +17,14 @@ export const amount = (label: string) =>
     (v) => (v === "" || v == null ? 0 : Number(v)),
     z.number({ error: `${label} must be a number` }).int(`${label} must be a whole number`).min(0, `${label} cannot be negative`).max(10_000_000),
   );
+export const optionalEmail = z.preprocess(
+  (v) => (typeof v === "string" ? v.trim().toLowerCase() || null : null),
+  z.email("Enter a valid email address").max(200).nullable(),
+);
+export const optionalLink = z.preprocess(
+  (v) => (typeof v === "string" ? v.trim() || null : null),
+  z.url({ protocol: /^https?$/, error: "The link must start with http:// or https://" }).max(500).nullable(),
+);
 export const id = z.coerce.number().int().positive();
 
 export function parse<T extends z.ZodType>(shape: T, form: FormData): { data: z.infer<T>; error?: never } | { error: string; data?: never } {

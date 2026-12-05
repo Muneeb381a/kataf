@@ -1,4 +1,5 @@
-import { boolean, date, index, integer, jsonb, pgTable, serial, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgTable, serial, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /**
  * Every record carries institute_id so the system can later serve other institutes.
@@ -131,7 +132,8 @@ export const students = pgTable(
     status: text("status", { enum: ["active", "frozen", "completed", "dropped"] }).notNull().default("active"),
     createdAt: createdAt(),
   },
-  (t) => [unique().on(t.instituteId, t.rollNo)],
+  // The email is the student's login, so two students cannot share one.
+  (t) => [unique().on(t.instituteId, t.rollNo), uniqueIndex("students_email_unique").on(sql`lower(${t.email})`)],
 );
 
 /** One student on one course. The fee is agreed per student, so it lives here and not only on the course. */
@@ -257,4 +259,57 @@ export const batchModules = pgTable(
     updatedBy: integer("updated_by").notNull().references(() => users.id),
   },
   (t) => [unique().on(t.batchId, t.name)],
+);
+
+/** Portal logins for students are kept apart from staff `users`, so one can never turn into the other. */
+export const studentAccounts = pgTable("student_accounts", {
+  studentId: integer("student_id").primaryKey().references(() => students.id, { onDelete: "cascade" }),
+  passwordHash: text("password_hash").notNull(),
+  mustChange: boolean("must_change").notNull().default(true),
+  active: boolean("active").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const studentSessions = pgTable("student_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  studentId: integer("student_id").notNull().references(() => students.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+export const assignments = pgTable(
+  "assignments",
+  {
+    id: serial("id").primaryKey(),
+    instituteId: instituteId(),
+    batchId: integer("batch_id").notNull().references(() => batches.id),
+    title: text("title").notNull(),
+    instructions: text("instructions"),
+    link: text("link"),
+    dueOn: date("due_on").notNull(),
+    totalMarks: integer("total_marks").notNull(),
+    isFinal: boolean("is_final").notNull().default(false),
+    createdBy: integer("created_by").notNull().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.batchId)],
+);
+
+export const submissions = pgTable(
+  "submissions",
+  {
+    id: serial("id").primaryKey(),
+    assignmentId: integer("assignment_id").notNull().references(() => assignments.id),
+    enrollmentId: integer("enrollment_id").notNull().references(() => enrollments.id),
+    link: text("link"),
+    note: text("note"),
+    /** Null when the teacher marked work that was shown in class. */
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    late: boolean("late").notNull().default(false),
+    status: text("status", { enum: ["submitted", "checked", "resubmit"] }).notNull(),
+    marks: integer("marks"),
+    feedback: text("feedback"),
+    checkedBy: integer("checked_by").references(() => users.id),
+    checkedAt: timestamp("checked_at", { withTimezone: true }),
+  },
+  (t) => [unique().on(t.assignmentId, t.enrollmentId), index().on(t.enrollmentId)],
 );

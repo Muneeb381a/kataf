@@ -17,6 +17,7 @@ export default async function Users() {
   return (
     <>
       <Title>Users</Title>
+      <p className="mb-4 text-[15px] text-muted">Admin and office sign in at /admin/login. Teachers sign in at /teacher/login.</p>
       <Card title="Add staff">
         <ActionForm action={addUser} submit="Add user" resetOnOk className={grid}>
           <Input label="Name" name="name" required />

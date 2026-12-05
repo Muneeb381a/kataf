@@ -44,15 +44,15 @@ export const currentUser = cache(async () => {
 });
 
 /** Any signed-in user, teachers included. Only the /teacher pages use this. */
-export async function requireMember() {
+export async function requireMember(loginPage = "/teacher/login") {
   const user = await currentUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect(loginPage);
   return user;
 }
 
 /** Office staff only. Teachers must never reach fees, students or settings. */
 export async function requireUser(role?: "admin") {
-  const user = await requireMember();
+  const user = await requireMember("/admin/login");
   if (user.role === "teacher") redirect("/teacher");
   if (role && user.role !== role) redirect("/admin");
   return user;
