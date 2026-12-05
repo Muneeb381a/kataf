@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Card, Title } from "@/components/admin/ui";
+import { MyWorkView } from "@/components/admin/MyWorkView";
 import { assignmentsOf, workState } from "@/lib/admin/portal";
 import { requireStudent } from "@/lib/admin/student-auth";
 import { today } from "@/lib/admin/util";
@@ -13,18 +12,19 @@ export default async function MyAssignments() {
   const of = checked.reduce((n, r) => n + r.a.totalMarks, 0);
 
   return (
-    <>
-      <Title>Assignments</Title>
-      {of > 0 && <p className="mb-3 text-[15px]">Marks on checked work: <b>{got} of {of} ({Math.floor((got * 100) / of)}%)</b></p>}
-      {!rows.length && <p className="text-muted">No assignments yet.</p>}
-      {rows.map((r) => (
-        <Link key={`${r.a.id}-${r.enrollmentId}`} href={`/student/assignments/${r.a.id}`} className="block">
-          <Card title={r.a.title}>
-            <p className="text-[15px]">{r.course} · due {r.a.dueOn} · {r.a.totalMarks} marks{r.a.isFinal ? " · final project" : ""}</p>
-            <p className="text-[15px] font-medium text-olive">{workState(r.s, r.a.dueOn, r.a.totalMarks, now)}</p>
-          </Card>
-        </Link>
-      ))}
-    </>
+    <MyWorkView
+      score={of > 0 ? { got, of } : null}
+      rows={rows.map((r) => ({
+        key: `${r.a.id}-${r.enrollmentId}`,
+        id: r.a.id,
+        title: r.a.title,
+        course: r.course,
+        due: r.a.dueOn,
+        total: r.a.totalMarks,
+        final: r.a.isFinal,
+        state: workState(r.s, r.a.dueOn, r.a.totalMarks, now),
+        tone: r.s?.status === "checked" ? "green" : r.s?.status === "submitted" ? "amber" : r.s || now > r.a.dueOn ? "red" : "grey",
+      }))}
+    />
   );
 }

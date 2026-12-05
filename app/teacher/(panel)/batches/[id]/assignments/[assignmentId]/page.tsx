@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AssignmentFields } from "@/components/admin/AssignmentFields";
-import { Card, Input, Select, Title } from "@/components/admin/ui";
+import { Avatar, Chip, Disclosure, Empty, PageHead, Stat, card, pill, type Tone } from "@/components/admin/kit";
+import { Card, Input, Select } from "@/components/admin/ui";
 import { requireMember } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { workState } from "@/lib/admin/portal";
@@ -33,36 +34,48 @@ export default async function CheckAssignment({ params }: { params: Promise<{ id
 
   return (
     <>
-      <Title action={<Link href={`/teacher/batches/${batch.id}`} className="link-quiet text-olive">Back to {batch.name}</Link>}>{assignment.title}</Title>
-      <p className="-mt-3 mb-4 text-[15px] text-muted">
-        Due {assignment.dueOn} · {assignment.totalMarks} marks · {work.filter((w) => w.submittedAt).length} of {list.length} sent · {waiting} waiting for marks
-      </p>
+      <PageHead title={assignment.title} sub={`Due ${assignment.dueOn} · ${assignment.totalMarks} marks`}>
+        <Link href={`/teacher/batches/${batch.id}`} className={pill}>← {batch.name}</Link>
+      </PageHead>
+      <div className="mb-4 grid grid-cols-3 gap-3">
+        <Stat label="Students" value={list.length} tone="grey" />
+        <Stat label="Sent" value={work.filter((w) => w.submittedAt).length} />
+        <Stat label="Waiting for marks" value={waiting} tone={waiting ? "amber" : "grey"} />
+      </div>
 
-      {!list.length && <p className="text-muted">No students in this batch.</p>}
-      {list.map((x) => {
-        const w = byEnrolment.get(x.enrollmentId);
-        return (
-          <Card key={x.enrollmentId}>
-            <p className="text-[15px]"><b>{x.name}</b> <span className="text-muted">{x.rollNo}</span></p>
-            <p className="text-[14px]">
-              {workState(w ?? null, assignment.dueOn, assignment.totalMarks, today())}
-              {w?.late && <span className="text-brand-red"> · sent late</span>}
-              {w?.link && <> · <a href={w.link} target="_blank" rel="noreferrer" className="link-quiet font-medium text-olive">Open work</a></>}
-            </p>
-            {w?.note && <p className="text-[14px] text-muted">“{w.note}”</p>}
-            <details className="mt-2">
-              <summary className="cursor-pointer text-[14px] text-olive">Give marks or feedback</summary>
-              <ActionForm action={checkWork} submit="Save" className="mt-2 grid gap-2">
-                {ids}
-                <input type="hidden" name="enrollmentId" value={x.enrollmentId} />
-                <Select label="Result" name="status" defaultValue={w?.status === "resubmit" ? "resubmit" : "checked"} options={[["checked", "Checked"], ["resubmit", "Do it again"]]} />
-                <Input label={`Marks out of ${assignment.totalMarks}`} name="marks" type="number" min={0} max={assignment.totalMarks} defaultValue={w?.marks ?? ""} />
-                <Input label="Feedback" name="feedback" defaultValue={w?.feedback ?? ""} />
-              </ActionForm>
-            </details>
-          </Card>
-        );
-      })}
+      {!list.length && <Empty>No students in this batch.</Empty>}
+      <ul className="mb-4 space-y-3">
+        {list.map((x) => {
+          const w = byEnrolment.get(x.enrollmentId);
+          const tone: Tone = w?.status === "checked" ? "green" : w?.status === "submitted" ? "amber" : w ? "red" : "grey";
+          return (
+            <li key={x.enrollmentId} className={`${card} p-4`}>
+              <div className="flex flex-wrap items-center gap-3">
+                <Avatar name={x.name} tone={tone} />
+                <p className="min-w-[140px] flex-1">
+                  <b className="block">{x.name}</b>
+                  <span className="text-[12.5px] text-muted">{x.rollNo}</span>
+                </p>
+                {w?.late && <Chip tone="red">sent late</Chip>}
+                <Chip tone={tone}>{workState(w ?? null, assignment.dueOn, assignment.totalMarks, today())}</Chip>
+              </div>
+              {w?.note && <p className="mt-2 rounded-lg bg-paper px-3 py-2 text-[13.5px] italic">“{w.note}”</p>}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {w?.link && <a href={w.link} target="_blank" rel="noreferrer" className={pill}>Open work ↗</a>}
+                <Disclosure title="Give marks or feedback">
+                  <ActionForm action={checkWork} submit="Save" className="grid gap-2">
+                    {ids}
+                    <input type="hidden" name="enrollmentId" value={x.enrollmentId} />
+                    <Select label="Result" name="status" defaultValue={w?.status === "resubmit" ? "resubmit" : "checked"} options={[["checked", "Checked"], ["resubmit", "Do it again"]]} />
+                    <Input label={`Marks out of ${assignment.totalMarks}`} name="marks" type="number" min={0} max={assignment.totalMarks} defaultValue={w?.marks ?? ""} />
+                    <Input label="Feedback" name="feedback" defaultValue={w?.feedback ?? ""} />
+                  </ActionForm>
+                </Disclosure>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
 
       <Card>
         <details>

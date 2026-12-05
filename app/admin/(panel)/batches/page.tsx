@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { and, asc, count, desc, eq, ne } from "drizzle-orm";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { Card, Input, Select, Title, grid } from "@/components/admin/ui";
+import { BatchesView } from "@/components/admin/BatchesView";
+import { Input, Select, grid } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { addBatch, updateBatch } from "./actions";
@@ -26,12 +26,9 @@ export default async function Batches() {
   const logins: [string | number, string][] = [["", "No login"], ...teachers.map((t): [number, string] => [t.id, t.name])];
 
   return (
-    <>
-      <Title>Batches</Title>
-      <Card>
-        <details open={!rows.length}>
-          <summary className="cursor-pointer font-medium text-olive">+ New batch</summary>
-          <ActionForm action={addBatch} submit="Add batch" resetOnOk className={`mt-3 ${grid}`}>
+    <BatchesView
+      add={
+          <ActionForm action={addBatch} submit="Add batch" resetOnOk className={grid}>
             <Select label="Course" name="courseId" required options={[["", "Choose"], ...courses.map((x): [number, string] => [x.id, x.name])]} />
             <Input label="Batch name" name="name" required placeholder="e.g. GD Morning Jan" />
             <Select label="For" name="gender" options={[["men", "Men"], ["women", "Women"]]} />
@@ -44,21 +41,22 @@ export default async function Batches() {
             <Input label="Start date" name="startsOn" type="date" />
             <Select label="Status" name="status" options={statuses} />
           </ActionForm>
-        </details>
-      </Card>
-
-      {rows.map(({ b: x, course }) => (
-        <Card key={x.id} title={x.name}>
-          <p className="text-[15px]">{course} · {x.gender === "men" ? "Men" : "Women"} · {x.days} · {x.time}</p>
-          <p className="mb-3 text-[14px] text-muted">
-            {[`${taken.get(x.id) ?? 0} of ${x.seats} seats filled`, x.teacher, x.room, x.startsOn && `starts ${x.startsOn}`].filter(Boolean).join(" · ")}
-          </p>
-          <p className="mb-2">
-            <Link href={`/teacher/batches/${x.id}`} className="link-quiet font-medium text-olive">Attendance and syllabus</Link>
-          </p>
-          <details>
-            <summary className="cursor-pointer text-[15px] text-olive">Edit batch</summary>
-            <ActionForm action={updateBatch} submit="Save" className={`mt-3 ${grid}`}>
+      }
+      rows={rows.map(({ b: x, course }) => ({
+        id: x.id,
+        name: x.name,
+        course,
+        gender: x.gender,
+        days: x.days,
+        time: x.time,
+        teacher: x.teacher,
+        room: x.room,
+        startsOn: x.startsOn,
+        seats: x.seats,
+        taken: taken.get(x.id) ?? 0,
+        status: x.status,
+        edit: (
+            <ActionForm action={updateBatch} submit="Save" className={grid}>
               <input type="hidden" name="id" value={x.id} />
               <Input label="Batch name" name="name" required defaultValue={x.name} />
               <Input label="Days" name="days" required defaultValue={x.days} />
@@ -70,9 +68,8 @@ export default async function Batches() {
               <Input label="Start date" name="startsOn" type="date" defaultValue={x.startsOn ?? ""} />
               <Select label="Status" name="status" defaultValue={x.status} options={statuses} />
             </ActionForm>
-          </details>
-        </Card>
-      ))}
-    </>
+        ),
+      }))}
+    />
   );
 }

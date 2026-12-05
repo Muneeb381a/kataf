@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { Card, Input, Select, Table, Title, grid, primaryLink } from "@/components/admin/ui";
+import { ResultsView } from "@/components/admin/ResultsView";
+import { Input, Select, grid, primaryLink } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/auth";
 import { recordFor } from "@/lib/admin/own";
 import { today } from "@/lib/admin/util";
@@ -13,30 +14,21 @@ export default async function Results({ params }: { params: Promise<{ id: string
   const { certificate: k, internship: n } = r;
 
   return (
-    <>
-      <Title action={<Link href={`/admin/results/${r.e.id}/print`} className={primaryLink}>Print result card</Link>}>{r.student.name}</Title>
-      <p className="-mt-3 mb-4 text-[15px] text-muted">
-        <Link href={`/admin/students/${r.student.id}`} className="link-quiet">{r.student.rollNo}</Link> · {r.course.name}
-      </p>
-
-      <Card title={r.marks.percent === null ? "Results: no assignments yet" : `Results: ${r.marks.got} of ${r.marks.total} (${r.marks.percent}%)`}>
-        <Table
-          empty="No assignments yet."
-          head={["Assignment", "Due", "Marks"]}
-          rows={r.work.map((w) => [
-            `${w.title}${w.isFinal ? " (final project)" : ""}`,
-            w.dueOn,
-            w.status === "checked" ? `${w.marks}/${w.totalMarks}` : w.status === "submitted" ? "waiting for marks" : w.status === "resubmit" ? "doing again" : "not sent",
-          ])}
-        />
-      </Card>
-
-      <Card title="Certificate">
-        <ul className="mb-4 text-[15px]">
-          {r.checks.map((c) => (
-            <li key={c.text} className={c.ok ? "text-olive" : "text-brand-red"}>{c.ok ? "✓" : "✗"} {c.text}</li>
-          ))}
-        </ul>
+    <ResultsView
+      enrollmentId={r.e.id}
+      student={r.student}
+      course={r.course.name}
+      marks={{ percent: r.marks.percent, text: r.marks.percent === null ? "no assignments yet" : `${r.marks.got} of ${r.marks.total}` }}
+      attendance={r.attendance.percent}
+      checks={r.checks}
+      work={r.work.map((w) => ({
+        title: `${w.title}${w.isFinal ? " (final project)" : ""}`,
+        due: w.dueOn,
+        state: w.status === "checked" ? `${w.marks}/${w.totalMarks}` : w.status === "submitted" ? "waiting for marks" : w.status === "resubmit" ? "doing again" : "not sent",
+        tone: w.status === "checked" ? "green" : w.status ? "amber" : "grey",
+      }))}
+      certificate={
+        <>
         {r.revoked.map((x) => (
           <p key={x.id} className="mb-2 text-[14px] text-muted">Revoked {x.code}: {x.revokedReason ?? "no reason recorded"}</p>
         ))}
@@ -69,9 +61,10 @@ export default async function Results({ params }: { params: Promise<{ id: string
         ) : (
           <p className="text-muted">It can be issued when every line above has a tick.</p>
         )}
-      </Card>
-
-      <Card title="Internship">
+        </>
+      }
+      internship={
+        <>
         {!n ? (
           k ? (
             <ActionForm action={startInternship} submit="Start internship" className={grid}>
@@ -113,7 +106,8 @@ export default async function Results({ params }: { params: Promise<{ id: string
             {n.status === "completed" && <Link href={`/admin/internships/${n.id}/print`} className={`mt-3 inline-block ${primaryLink}`}>Print internship letter</Link>}
           </>
         )}
-      </Card>
-    </>
+        </>
+      }
+    />
   );
 }

@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { Card, Input, Title } from "@/components/admin/ui";
+import { PageHead, pill } from "@/components/admin/kit";
+import { Card, Input } from "@/components/admin/ui";
 import { assignmentsOf, workState } from "@/lib/admin/portal";
 import { requireStudent } from "@/lib/admin/student-auth";
 import { today } from "@/lib/admin/util";
@@ -16,18 +18,21 @@ export default async function MyAssignment({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <Title>{a.title}</Title>
-      <Card>
-        <p className="text-[15px] text-muted">{row.course} · due {a.dueOn} · {a.totalMarks} marks</p>
-        {a.instructions && <p className="mt-2 whitespace-pre-line text-[15px]">{a.instructions}</p>}
-        {a.link && <p className="mt-2"><a href={a.link} target="_blank" rel="noreferrer" className="link-quiet text-olive">Open the task file</a></p>}
-      </Card>
+      <PageHead title={a.title} sub={`${row.course} · due ${a.dueOn} · ${a.totalMarks} marks`}>
+        <Link href="/student/assignments" className={pill}>← All assignments</Link>
+      </PageHead>
+      {(a.instructions || a.link) && (
+        <Card title="What to do">
+          {a.instructions && <p className="whitespace-pre-line text-[15px]">{a.instructions}</p>}
+          {a.link && <p className="mt-3"><a href={a.link} target="_blank" rel="noreferrer" className={pill}>Open the task file ↗</a></p>}
+        </Card>
+      )}
       <Card title={workState(s, a.dueOn, a.totalMarks, today())}>
-        {s?.feedback && <p className="mb-3 whitespace-pre-line text-[15px]"><b>Teacher says:</b> {s.feedback}</p>}
+        {s?.feedback && <p className="mb-3 whitespace-pre-line rounded-lg border-l-4 border-olive bg-paper px-3 py-2 text-[15px]"><b>Teacher says:</b> {s.feedback}</p>}
         {s?.link && (
           <p className="mb-3 text-[15px]">
-            <a href={s.link} target="_blank" rel="noreferrer" className="link-quiet text-olive">What you sent</a>
-            {s.late && <span className="text-brand-red"> · sent late</span>}
+            <a href={s.link} target="_blank" rel="noreferrer" className={pill}>What you sent ↗</a>
+            {s.late && <span className="ml-2 text-brand-red">sent late</span>}
           </p>
         )}
         {s?.status !== "checked" && (
