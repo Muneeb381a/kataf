@@ -2,8 +2,9 @@ import Link from "next/link";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AssignmentFields } from "@/components/admin/AssignmentFields";
-import { Card, Input, Select, Table, Title, inputCls } from "@/components/admin/ui";
-import { marks } from "@/lib/admin/attendance";
+import { MarkRow } from "@/components/admin/MarkRow";
+import { Bar, PageHead, pill } from "@/components/admin/kit";
+import { Card, Input, Select, Table, inputCls } from "@/components/admin/ui";
 import { requireMember } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { batchFor, modulesOf, rosterOf, summariesFor } from "@/lib/admin/register";
@@ -55,12 +56,13 @@ export default async function BatchRegister({ params, searchParams }: { params: 
 
   return (
     <>
-      <Title>{batch.name}</Title>
-      <p className="-mt-3 mb-4 text-[15px] text-muted">{course} · {batch.days} · {batch.time}</p>
+      <PageHead title={batch.name} sub={`${course} · ${batch.days} · ${batch.time}`}>
+        <Link href="/teacher" className={pill}>← All batches</Link>
+      </PageHead>
 
       <form className="mb-4 flex gap-2">
         <input className={inputCls} type="date" name="date" defaultValue={date} max={now} aria-label="Class date" />
-        <button className="rounded border border-olive px-4 text-olive">Open</button>
+        <button className="rounded-md bg-olive px-4 text-[15px] font-medium text-white">Open</button>
       </form>
 
       <Card title={`Attendance · ${date}${session ? " (saved)" : ""}`}>
@@ -73,28 +75,9 @@ export default async function BatchRegister({ params, searchParams }: { params: 
           <ActionForm key={date} action={saveClass} submit="Save attendance" className="grid gap-2">
             <input type="hidden" name="batchId" value={batch.id} />
             <input type="hidden" name="heldOn" value={date} />
-            {list.map((s) => {
-              const sum = summaries.get(s.enrollmentId);
-              return (
-                <fieldset key={s.enrollmentId} className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2">
-                  <legend className="sr-only">{s.name}</legend>
-                  <span className="text-[15px]">
-                    <b>{s.name}</b>
-                    <small className="block text-muted">{s.rollNo}{sum?.percent != null && ` · ${sum.percent}%`}</small>
-                  </span>
-                  <span className="flex gap-1">
-                    {marks.map(([value, text]) => (
-                      <label key={value} className="cursor-pointer">
-                        <input type="radio" name={`s_${s.enrollmentId}`} value={value} defaultChecked={(savedMark.get(s.enrollmentId) ?? "present") === value} className="peer sr-only" />
-                        <span className="block min-w-11 rounded border border-line px-2 py-2 text-center text-[14px] peer-checked:border-olive peer-checked:bg-olive peer-checked:text-paper peer-focus-visible:outline-2">
-                          {text}
-                        </span>
-                      </label>
-                    ))}
-                  </span>
-                </fieldset>
-              );
-            })}
+            {list.map((s) => (
+              <MarkRow key={s.enrollmentId} id={s.enrollmentId} name={s.name} rollNo={s.rollNo} percent={summaries.get(s.enrollmentId)?.percent ?? null} value={savedMark.get(s.enrollmentId) ?? "present"} />
+            ))}
             <Input label="Topic taught and lab work" name="topic" defaultValue={session?.topic ?? ""} wide />
           </ActionForm>
         )}
@@ -129,6 +112,7 @@ export default async function BatchRegister({ params, searchParams }: { params: 
       </Card>
 
       <Card title={`Syllabus · ${finished} of ${modules.length} modules done`}>
+        <Bar value={modules.length ? finished / modules.length : 0} />
         {modules.map((name, i) => {
           const p = byName.get(name);
           const state = p?.doneOn ? "done" : p?.startedOn ? "doing" : "todo";

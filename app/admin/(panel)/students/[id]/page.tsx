@@ -4,7 +4,8 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { EnrolFields } from "@/components/admin/EnrolFields";
 import { EnrolmentCard } from "@/components/admin/EnrolmentCard";
 import { StudentFields } from "@/components/admin/StudentFields";
-import { Card, Select, Title, grid } from "@/components/admin/ui";
+import { StudentHeader } from "@/components/admin/StudentHeader";
+import { Card, Select, grid } from "@/components/admin/ui";
 import { accountOf } from "@/lib/admin/accounts";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
@@ -40,9 +41,7 @@ export default async function Student({ params }: { params: Promise<{ id: string
 
   return (
     <>
-      <Title>
-        {student.name} <span className="text-[18px] text-muted">{student.rollNo}</span>
-      </Title>
+      <StudentHeader s={student} />
 
       {taken.map((t, i) => (
         <EnrolmentCard
@@ -92,6 +91,7 @@ export default async function Student({ params }: { params: Promise<{ id: string
         </div>
       </Card>
 
+      <span id="details" />
       <Card title="Details">
         <ActionForm action={updateStudent} submit="Save changes" className={grid}>
           <input type="hidden" name="id" value={student.id} />

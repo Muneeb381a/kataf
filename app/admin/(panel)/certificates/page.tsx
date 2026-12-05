@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { and, desc, eq, ne } from "drizzle-orm";
-import { Card, Table, Title } from "@/components/admin/ui";
+import { CertificatesView } from "@/components/admin/CertificatesView";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { recordOf } from "@/lib/admin/record";
@@ -27,34 +26,17 @@ export default async function Certificates() {
   }
 
   return (
-    <>
-      <Title>Certificates</Title>
-      <Card title={`Ready to issue (${ready.length})`}>
-        <Table
-          empty="Nobody meets every rule yet. A student's own list is under Students → Results and certificate."
-          head={["Student", "Course", "Batch", "Marks", "Attendance"]}
-          rows={ready.map(({ r, batch }) => [
-            <Link key="l" href={`/admin/results/${r.e.id}`} className="link-quiet font-medium">{r.student.name}<small className="block text-muted">{r.student.rollNo}</small></Link>,
-            r.course.name,
-            batch,
-            `${r.marks.percent}%`,
-            `${r.attendance.percent}%`,
-          ])}
-        />
-      </Card>
-      <Card title="Issued">
-        <Table
-          empty="No certificates yet."
-          head={["Code", "Name", "Course", "Date", "Status"]}
-          rows={issued.map((x) => [
-            x.enrollmentId ? <Link key="l" href={`/admin/results/${x.enrollmentId}`} className="link-quiet font-medium">{x.code}</Link> : x.code,
-            x.studentName,
-            x.course,
-            x.issuedOn,
-            x.revoked ? <span key="s" className="text-brand-red">Revoked</span> : "Valid",
-          ])}
-        />
-      </Card>
-    </>
+    <CertificatesView
+      ready={ready.map(({ r, batch }) => ({
+        id: r.e.id,
+        name: r.student.name,
+        rollNo: r.student.rollNo,
+        course: r.course.name,
+        batch,
+        marks: r.marks.percent ?? 0,
+        attendance: r.attendance.percent ?? 0,
+      }))}
+      issued={issued.map((x) => ({ id: x.id, enrollmentId: x.enrollmentId, code: x.code, name: x.studentName, course: x.course, date: x.issuedOn, revoked: x.revoked }))}
+    />
   );
 }

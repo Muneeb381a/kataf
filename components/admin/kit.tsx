@@ -33,7 +33,7 @@ export function Stat({ label, value, note, tone = "green" }: { label: string; va
 }
 
 export function Chip({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold capitalize ${tones[tone].chip}`}>{children}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold first-letter:uppercase ${tones[tone].chip}`}>{children}</span>;
 }
 
 export function Bar({ value, tone = "green" }: { value: number; tone?: Tone }) {
@@ -47,3 +47,42 @@ export function Bar({ value, tone = "green" }: { value: number; tone?: Tone }) {
 export const Empty = ({ children }: { children: React.ReactNode }) => (
   <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-[14px] text-muted">{children}</p>
 );
+
+export const Avatar = ({ name, tone = "green", big = false }: { name: string; tone?: Tone; big?: boolean }) => (
+  <span className={`grid shrink-0 place-items-center rounded-full font-serif ${big ? "h-16 w-16 text-[28px]" : "h-11 w-11 text-[18px]"} ${tones[tone].chip}`} aria-hidden="true">
+    {name.trim().charAt(0).toUpperCase()}
+  </span>
+);
+
+/** A button-looking <summary> that opens a form below it. */
+export function Disclosure({ title, children, open, danger }: { title: string; children: React.ReactNode; open?: boolean; danger?: boolean }) {
+  return (
+    <details className="group/d open:w-full" open={open}>
+      <summary className={`inline-block cursor-pointer rounded-full border px-3.5 py-1.5 text-[13.5px] font-semibold group-open/d:text-white ${danger ? "border-brand-red/40 text-brand-red group-open/d:bg-brand-red" : "border-olive/40 text-olive group-open/d:bg-olive"}`}>
+        {title}
+      </summary>
+      <div className="mt-3 rounded-xl border border-dashed border-line bg-paper/60 p-3">{children}</div>
+    </details>
+  );
+}
+
+export const pill = "inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13.5px] font-semibold hover:border-olive hover:text-olive";
+
+/** Pakistani mobile numbers as typed (03xx...) turned into the form wa.me expects. */
+export const waNumber = (raw: string) => raw.replace(/\D/g, "").replace(/^00/, "").replace(/^0/, "92");
+
+/** A numbered part of a long form. */
+export function Step({ n, title, hint, children }: { n: number; title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <section className={`${card} mb-4 overflow-hidden`}>
+      <header className="flex items-center gap-3 border-b border-line bg-[linear-gradient(90deg,#eef7ef,#fff)] px-4 py-3 md:px-5">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-olive font-serif text-[18px] text-white">{n}</span>
+        <div>
+          <h2 className="text-[19px] leading-tight">{title}</h2>
+          <p className="text-[12.5px] text-muted">{hint}</p>
+        </div>
+      </header>
+      <div className="p-4 md:p-5">{children}</div>
+    </section>
+  );
+}

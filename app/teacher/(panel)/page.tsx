@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
-import { Card, Title } from "@/components/admin/ui";
+import { and, count, desc, eq, inArray, ne } from "drizzle-orm";
+import { BatchesToday } from "@/components/admin/BatchesToday";
 import { requireMember } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { today } from "@/lib/admin/util";
@@ -18,21 +17,29 @@ export default async function MyBatches() {
     ? await db().select({ id: s.batchId }).from(s).where(and(eq(s.heldOn, today()), inArray(s.batchId, rows.map((r) => r.b.id))))
     : [];
   const marked = new Set(done.map((d) => d.id));
+  const { enrollments: e, students: st } = schema;
+  const sizes = rows.length
+    ? await db()
+        .select({ id: e.batchId, n: count() })
+        .from(e)
+        .innerJoin(st, eq(st.id, e.studentId))
+        .where(and(eq(st.status, "active"), inArray(e.batchId, rows.map((r) => r.b.id))))
+        .groupBy(e.batchId)
+    : [];
 
   return (
-    <>
-      <Title>{user.role === "teacher" ? "My batches" : "Batches"}</Title>
-      {!rows.length && <p className="text-muted">No batches yet. The office assigns them under Batches.</p>}
-      {rows.map(({ b: x, course }) => (
-        <Link key={x.id} href={`/teacher/batches/${x.id}`} className="block">
-          <Card title={x.name}>
-            <p className="text-[15px]">{course} · {x.days} · {x.time}{x.room ? ` · ${x.room}` : ""}</p>
-            <p className={`text-[14px] ${marked.has(x.id) ? "text-olive" : "text-muted"}`}>
-              {marked.has(x.id) ? "Today's attendance is saved" : "No attendance saved today"}
-            </p>
-          </Card>
-        </Link>
-      ))}
-    </>
+    <BatchesToday
+      title={user.role === "teacher" ? "My batches" : "Attendance"}
+      rows={rows.map(({ b: x, course }) => ({
+        id: x.id,
+        name: x.name,
+        course,
+        days: x.days,
+        time: x.time,
+        room: x.room,
+        students: sizes.find((n) => n.id === x.id)?.n ?? 0,
+        marked: marked.has(x.id),
+      }))}
+    />
   );
 }
