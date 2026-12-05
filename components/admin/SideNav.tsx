@@ -33,46 +33,49 @@ export function SideNav({ groups, children }: { groups: NavGroup[]; children: Re
   const active = (href: string) => (href === "/admin" ? current === href : current === href || current.startsWith(`${href}/`));
 
   return (
-    <aside className="no-print bg-[#06240b] text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[236px] lg:shrink-0 lg:flex-col">
-      <div className="flex items-center gap-3 px-4 py-3 lg:py-4">
+    <aside className="register no-print lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:flex-col">
+      <div className="flex items-center gap-3 py-3 pl-9 pr-4 lg:py-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo/alkausar-mark.png" alt="" className="h-10 w-10" />
-        <p className="leading-tight">
-          <span className="block font-serif text-[19px]">Al-Kausar</span>
-          <span className="block text-[12px] text-white/60">Institute office</span>
+        <img src="/logo/alkausar-mark.png" alt="" className="h-12 w-12 drop-shadow-sm" />
+        <p className="leading-none">
+          <span className="block font-serif text-[22px] font-medium text-[#065a10]">Al-Kausar</span>
+          <span className="mt-1.5 inline-block rounded-full bg-brand-red px-2 py-[3px] text-[10px] font-semibold uppercase tracking-[0.1em] text-white">Office register</span>
         </p>
         <button
           type="button"
           onClick={() => setOpenOn(open ? null : path)}
           aria-expanded={open}
-          className="ml-auto rounded border border-white/25 px-3 py-1.5 text-[14px] lg:hidden"
+          className="ml-auto rounded-md border border-olive px-3 py-1.5 text-[14px] font-medium text-olive lg:hidden"
         >
           {open ? "Close" : "Menu"}
         </button>
       </div>
       <div className={`${open ? "block" : "hidden"} lg:flex lg:min-h-0 lg:flex-1 lg:flex-col`}>
-        <nav className="px-3 pb-3 lg:flex-1 lg:overflow-y-auto">
+        <nav className="pb-3 lg:flex-1 lg:overflow-y-auto">
           {groups.map((g) => (
-            <div key={g.title} className="mt-3 first:mt-0">
-              <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">{g.title}</p>
+            <div key={g.title} className="mt-4 first:mt-1">
+              <p className="flex items-center gap-2 pb-1 pl-9 pr-4 font-serif text-[13px] italic text-brand-red">
+                {g.title}
+                <span className="h-px flex-1 bg-brand-red/25" />
+              </p>
               {g.links.map(([href, text, icon]) => (
                 <Link
                   key={href}
                   href={href}
                   onClick={() => setOpenOn(null)}
                   aria-current={active(href) ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-md px-2 py-1.5 text-[14.5px] ${active(href) ? "bg-white font-semibold text-[#06240b]" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
+                  className={`group relative flex h-9 items-center gap-3 pl-9 text-[14.5px] ${active(href) ? "ribbon font-semibold text-white" : "text-ink/80 hover:text-olive"}`}
                 >
-                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0 transition-transform group-hover:-rotate-6 group-hover:scale-110" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d={icons[icon]} />
                   </svg>
-                  {text}
+                  <span className={active(href) ? "" : "bg-[linear-gradient(var(--color-brand-green),var(--color-brand-green))] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] group-hover:bg-[length:100%_2px]"}>{text}</span>
                 </Link>
               ))}
             </div>
           ))}
         </nav>
-        <div className="border-t border-white/15 px-5 py-3">{children}</div>
+        <div className="mb-3 ml-9 mr-4 rounded-lg border border-dashed border-olive/50 bg-white/80 px-3 py-2.5">{children}</div>
       </div>
     </aside>
   );

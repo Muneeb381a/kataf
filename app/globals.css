@@ -269,6 +269,37 @@ body:has(.app-shell)::before {
   font-size: 16px;
 }
 
+/* The office menu is drawn as the institute's register: bound spine, ruled paper, red margin. */
+.register {
+  position: relative;
+  background:
+    linear-gradient(to right, transparent 27px, rgba(196, 13, 16, 0.3) 27px 28px, transparent 28px),
+    repeating-linear-gradient(to bottom, transparent 0 35px, rgba(6, 90, 16, 0.09) 35px 36px),
+    #fffdf6;
+  border-right: 1px solid var(--color-line);
+}
+.register::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 16px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 8px, rgba(255, 255, 255, 0.55) 8px 18px, transparent 18px 26px) center / 2px 100% no-repeat,
+    linear-gradient(to right, #032a08, #065a10 55%, #043f0b);
+}
+/* The open page is held by a ribbon bookmark coming out of the spine. */
+.ribbon::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px 14px 2px 16px;
+  background: linear-gradient(to bottom, #d41518, #a80a0d);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%);
+}
+.register nav a {
+  isolation: isolate;
+}
+
 details > summary {
   list-style: none;
 }

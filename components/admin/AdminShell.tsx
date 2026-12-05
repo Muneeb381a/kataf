@@ -39,10 +39,10 @@ export function AdminShell({ user, children }: { user: { name: string; role: str
   return (
     <div className="app-shell min-h-screen bg-[#f4f6f3] lg:flex">
       <SideNav groups={groups}>
-        <p className="truncate text-[14px] font-medium">{user.name}</p>
-        <p className="flex justify-between text-[13px] text-white/60">
+        <p className="truncate text-[14px] font-semibold">{user.name}</p>
+        <p className="flex justify-between text-[13px] text-muted">
           <span className="capitalize">{user.role}</span>
-          <button form="sign-out" className="underline underline-offset-4 hover:text-white">Sign out</button>
+          <button form="sign-out" className="font-medium text-brand-red underline underline-offset-4">Sign out</button>
         </p>
         <form id="sign-out" action={logout} />
       </SideNav>

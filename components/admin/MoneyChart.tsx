@@ -9,7 +9,7 @@ const full = (n: number) => `Rs. ${n.toLocaleString("en-PK")}`;
 function ceiling(max: number) {
   if (max <= 0) return 1000;
   const step = 10 ** Math.floor(Math.log10(max));
-  return ([1, 2, 4, 5, 10].find((m) => m * step >= max) ?? 10) * step;
+  return ([1, 1.5, 2, 3, 4, 5, 8, 10].find((m) => m * step >= max) ?? 10) * step;
 }
 
 export function MoneyChart({ series, groups }: { series: Series[]; groups: Group[] }) {
