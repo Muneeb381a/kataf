@@ -13,13 +13,13 @@ export function ogImage(eyebrow: string, title: string) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#F3EFE6",
+          background: "#F7F9F6",
           color: "#14130F",
           padding: 72,
-          borderLeft: "24px solid #2F4A2B",
+          borderLeft: "24px solid #065A10",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 2, textTransform: "uppercase", color: "#2F4A2B" }}>{eyebrow}</div>
+        <div style={{ fontSize: 28, letterSpacing: 2, textTransform: "uppercase", color: "#065A10" }}>{eyebrow}</div>
         <div style={{ fontSize: 96, lineHeight: 1, letterSpacing: -3, fontFamily: "Georgia, serif", maxWidth: 940 }}>
           {title}
         </div>

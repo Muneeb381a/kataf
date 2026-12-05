@@ -13,7 +13,7 @@ import { Reveal } from "@/components/ui/Reveal";
 export function AcademyDoor() {
   return (
     <section className="theme-academy relative overflow-hidden bg-paper-2 py-20 text-ink md:py-28">
-      <Edge className="text-[#f5f0e3]" />
+      <Edge className="text-[#f7f9f6]" />
       <Wheat
         delay={0.3}
         className="pointer-events-none absolute -bottom-20 right-[44%] hidden h-[440px] -rotate-[8deg] text-olive/20 lg:block"

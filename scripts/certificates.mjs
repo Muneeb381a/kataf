@@ -2,13 +2,13 @@
 //   npm run cert:issue -- "Student Name" "Full Stack Development" [YYYY-MM-DD]
 //   npm run cert:list
 //   npm run cert:revoke -- KTF-2026-ABC123
-// Needs DATABASE_URL (read from .env.local).
+// Needs DATABASE_URL or NEONDATABASE_URL (read from .env or .env.local).
 import { randomInt } from "node:crypto";
 import postgres from "postgres";
 
-const url = process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL || process.env.NEONDATABASE_URL;
 if (!url) {
-  console.error("DATABASE_URL is not set. Put it in .env.local first.");
+  console.error("No database URL. Put DATABASE_URL in .env first.");
   process.exit(1);
 }
 const sql = postgres(url, { max: 1 });

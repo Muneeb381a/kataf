@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
-/* Colours are plain variables (not inlined) so a section can re-theme itself, see .theme-academy below. */
+/*
+ * Colours come from the Al-Kausar badge: deep green, red and white.
+ * The token names (olive, wheat) are older than the logo; only the values changed.
+ * Plain variables (not inlined) so a section can re-theme itself, see .theme-academy below.
+ */
 @theme {
-  --color-paper: #f5f0e3;
-  --color-paper-2: #ebe3cf;
-  --color-ink: #14130f;
-  --color-olive: #2f4a2b;
-  --color-olive-deep: #1c3320;
-  --color-olive-tint: #dce4c8;
-  --color-wheat: #d9a23a;
-  --color-wheat-tint: #f4e3b5;
-  --color-muted: #5c5a50;
-  --color-line: #d6cdb2;
+  --color-paper: #f7f9f6;
+  --color-paper-2: #ebf1e9;
+  --color-ink: #101a12;
+  --color-olive: #065a10;
+  --color-olive-deep: #043a0a;
+  --color-olive-tint: #d7ecd9;
+  --color-wheat: #86e08f;
+  --color-wheat-tint: #e0f4e1;
+  --color-muted: #52604f;
+  --color-line: #ccdbcb;
+  --color-brand-red: #c40d10;
+  --color-brand-green: #1aa324;
 }
 
 @theme inline {
@@ -24,17 +30,19 @@
 }
 
 /*
- * Kataf Academy has its own look so courses never get mixed up with the software house.
- * Same class names, new values: "olive" becomes terracotta, paper becomes warm cream.
+ * The Academy leads with the logo's red so courses never get mixed up with the software house.
+ * Same class names, new values: "olive" becomes red.
  */
 .theme-academy {
-  --color-paper: #fbf2df;
-  --color-paper-2: #f2e2c0;
-  --color-olive: #a8421c;
-  --color-olive-deep: #7a2c10;
-  --color-olive-tint: #f4d9c2;
-  --color-muted: #6a5a47;
-  --color-line: #e3cfa6;
+  --color-paper: #fdf8f7;
+  --color-paper-2: #f8ebe9;
+  --color-olive: #b00000;
+  --color-olive-deep: #7a0000;
+  --color-olive-tint: #fadcda;
+  --color-wheat: #ffb4ab;
+  --color-wheat-tint: #fde5e2;
+  --color-muted: #65524f;
+  --color-line: #ecd3d0;
 }
 
 @layer base {
@@ -135,27 +143,27 @@
   /* dotted stage behind screenshots */
   .stage {
     background-color: var(--color-olive-tint);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%232f4a2b' fill-opacity='.28'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%23065a10' fill-opacity='.28'/%3E%3C/svg%3E");
     border: 1px solid var(--color-line);
     border-radius: 4px;
   }
   .stage-wheat {
     background-color: var(--color-wheat-tint);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%23a97a1c' fill-opacity='.3'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%231aa324' fill-opacity='.3'/%3E%3C/svg%3E");
     border: 1px solid var(--color-line);
     border-radius: 4px;
   }
   .stage-paper {
     background-color: var(--color-paper-2);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%2314130f' fill-opacity='.18'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%23101a12' fill-opacity='.18'/%3E%3C/svg%3E");
     border: 1px solid var(--color-line);
     border-radius: 4px;
   }
   /* ledger paper: faint ruled lines and a margin, for "hisaab ek jagah" */
   .ledger {
     background-image:
-      linear-gradient(to right, transparent 47px, rgba(47, 74, 43, 0.22) 47px 48px, transparent 48px),
-      repeating-linear-gradient(to bottom, transparent 0 35px, rgba(210, 205, 186, 0.6) 35px 36px);
+      linear-gradient(to right, transparent 47px, rgba(176, 0, 0, 0.22) 47px 48px, transparent 48px),
+      repeating-linear-gradient(to bottom, transparent 0 35px, rgba(204, 219, 203, 0.7) 35px 36px);
   }
   .link-quiet {
     text-decoration: underline;

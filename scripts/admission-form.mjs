@@ -145,7 +145,7 @@ const page2 = `<section class="page">${stripes}
     <li><span>I will take care of the institute's computers and property, and behave respectfully with staff and students.</span></li>
     <li><span>The certificate is awarded after I complete every module and the final project. It carries a unique ID that can be verified at <a href="${siteUrl}/verify">${esc(site.domain)}/verify</a>.</span></li>
     <li><span>An internship follows the course. Its dates, hours and terms are explained to me at admission.</span></li>
-    <li><span>I have received the fee, instalment and refund terms in writing and read them before paying.</span></li>
+    <li><span>My fee and instalment terms have been explained to me, and I have read them before paying.</span></li>
   </ol>
   <div class="sig"><div>Student's signature</div><div>Father's / guardian's signature</div><div>Principal / admission officer</div></div>
 

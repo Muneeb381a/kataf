@@ -4,5 +4,5 @@ export default defineConfig({
   schema: "./lib/db/schema.ts",
   out: "./db/migrations",
   dialect: "postgresql",
-  dbCredentials: { url: process.env.DATABASE_URL ?? "" },
+  dbCredentials: { url: process.env.DATABASE_URL || process.env.NEONDATABASE_URL || "" },
 });

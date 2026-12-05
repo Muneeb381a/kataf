@@ -85,7 +85,7 @@ export default function AcademyPage() {
               Al-Kausar Computer Institute · Learn · Build · Work
             </p>
             <h1 className="display">
-              Learn the craft <span className="relative inline-block italic text-olive">behind<HandUnderline animated tone="text-wheat" className="-bottom-1 h-[0.15em] md:-bottom-2" /></span> the software.
+              Learn the craft <span className="relative inline-block italic text-olive">behind<HandUnderline animated tone="text-brand-green" className="-bottom-1 h-[0.15em] md:-bottom-2" /></span> the software.
             </h1>
             <p className="mt-8 max-w-[46ch] text-[18px] leading-relaxed text-muted md:text-[20px]">
               Design, video, computer skills, web development, AI and marketing. We do not just teach. You get full hands-on experience, in a software house that builds real products.

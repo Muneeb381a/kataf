@@ -37,7 +37,7 @@ export function Hero() {
             Software that works the{" "}
             <span className="relative inline-block whitespace-nowrap font-serif italic text-olive">
               way
-              <HandUnderline animated tone="text-wheat" className="-bottom-1 h-[0.15em] md:-bottom-2" />
+              <HandUnderline animated tone="text-brand-red" className="-bottom-1 h-[0.15em] md:-bottom-2" />
             </span>
           </span>{" "}
           <span className="lg:block">your business does.</span>

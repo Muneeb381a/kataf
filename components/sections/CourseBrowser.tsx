@@ -134,7 +134,7 @@ function BeginnerCard({ c }: { c: Course }) {
 /** Technical: dark, terminal header, numbered curriculum, tools. */
 function AdvancedCard({ c }: { c: Course }) {
   return (
-    <article className="on-dark group relative flex w-full flex-col overflow-hidden rounded border border-ink bg-ink text-paper transition-[transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#d9a23a] motion-reduce:hover:transform-none">
+    <article className="on-dark group relative flex w-full flex-col overflow-hidden rounded border border-ink bg-ink text-paper transition-[transform,box-shadow] duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-wheat)] motion-reduce:hover:transform-none">
       <div className="flex items-center gap-3 border-b border-paper/25 px-4 py-2.5">
         <span className="flex gap-1.5" aria-hidden="true">
           <i className="block h-2 w-2 rounded-full bg-paper/40" />
