@@ -11,6 +11,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ["/admin/students", "Students"],
     ["/admin/fees", "Fees"],
     ["/admin/receipts", "Receipts"],
+    ["/teacher", "Attendance"],
+    ["/admin/attendance", "Absences"],
     ["/admin/batches", "Batches"],
     ["/admin/courses", "Courses"],
     ...(user.role === "admin" ? [["/admin/users", "Users"]] : []),

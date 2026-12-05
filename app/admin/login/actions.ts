@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { createSession, destroySession } from "@/lib/admin/auth";
+import { createSession, destroySession, homeFor } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { parse, required, type FormState } from "@/lib/admin/util";
 import { hashPassword, verifyPassword } from "@/lib/server/password";
@@ -23,7 +23,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (!user || !good || !user.active) return { error: "Wrong username or password." };
 
   await createSession(user.id);
-  redirect("/admin");
+  redirect(homeFor(user.role));
 }
 
 export async function logout() {

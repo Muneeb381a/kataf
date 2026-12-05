@@ -15,7 +15,7 @@ export async function addUser(_: FormState, form: FormData): Promise<FormState> 
       name: required("Name"),
       username: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,30}$/, "Username: 3 to 30 letters, numbers, dot or dash"),
       password: z.string().min(10, "Password must be at least 10 characters").max(200),
-      role: z.enum(["admin", "office"]),
+      role: z.enum(["admin", "office", "teacher"]),
     }),
     form,
   );

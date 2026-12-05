@@ -3,6 +3,7 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { Card, Input, Select, Table, grid } from "@/components/admin/ui";
 import { changeFee, addCharge, receivePayment } from "@/app/admin/(panel)/fees/actions";
 import { changeBatch } from "@/app/admin/(panel)/students/actions";
+import type { summarise } from "@/lib/admin/attendance";
 import type { schema } from "@/lib/db";
 import { methods, receiptNo, type ledger } from "@/lib/admin/fees";
 import { rupees } from "@/lib/admin/util";
@@ -13,6 +14,7 @@ type Props = {
   setBy: string | null;
   account: ReturnType<typeof ledger<typeof schema.charges.$inferSelect>>;
   receipts: (typeof schema.receipts.$inferSelect)[];
+  attendance: ReturnType<typeof summarise>;
   batches: { id: number; label: string }[];
   batchName: string | null;
   isAdmin: boolean;
@@ -26,7 +28,7 @@ const More = ({ title, children }: { title: string; children: React.ReactNode })
   </details>
 );
 
-export function EnrolmentCard({ e, course, setBy, account, receipts, batches, batchName, isAdmin, today }: Props) {
+export function EnrolmentCard({ e, course, setBy, account, receipts, attendance, batches, batchName, isAdmin, today }: Props) {
   const hidden = <input type="hidden" name="enrollmentId" value={e.id} />;
   // Keep the current batch in the list even if it has since finished.
   const batchOptions: [string | number, string][] = [["", "Decide later"], ...batches.map((b): [number, string] => [b.id, b.label])];
@@ -41,6 +43,11 @@ export function EnrolmentCard({ e, course, setBy, account, receipts, batches, ba
       <p className="mb-3 text-[13px] text-muted">
         {[`Admitted ${e.admittedOn}`, batchName ?? "no batch yet", e.discount ? `discount ${rupees(e.discount)} (${e.discountReason})` : null, setBy && `fee set by ${setBy}`].filter(Boolean).join(" · ")}
       </p>
+      {attendance.percent !== null && (
+        <p className="mb-3 text-[15px]">
+          Attendance <b>{attendance.percent}%</b> · {attendance.present} present, {attendance.late} late, {attendance.absent} absent, {attendance.leave} leave
+        </p>
+      )}
       <Table
         empty="Nothing to pay."
         head={["Charge", "Due on", "Amount", "Paid", "Left"]}

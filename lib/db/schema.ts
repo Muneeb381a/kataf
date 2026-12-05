@@ -64,7 +64,7 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   username: text("username").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  role: text("role", { enum: ["admin", "office"] }).notNull().default("office"),
+  role: text("role", { enum: ["admin", "office", "teacher"] }).notNull().default("office"),
   active: boolean("active").notNull().default(true),
   createdAt: createdAt(),
 });
@@ -99,6 +99,8 @@ export const batches = pgTable("batches", {
   days: text("days").notNull(),
   time: text("time").notNull(),
   teacher: text("teacher"),
+  /** The login that may mark this batch. `teacher` is the printed name. */
+  teacherId: integer("teacher_id").references(() => users.id),
   room: text("room"),
   seats: integer("seats").notNull().default(20),
   startsOn: date("starts_on"),
@@ -214,3 +216,45 @@ export const dayClosings = pgTable("day_closings", {
   closedBy: integer("closed_by").notNull().references(() => users.id),
   createdAt: createdAt(),
 });
+
+/** One class that was held. Attendance hangs off it. */
+export const classSessions = pgTable(
+  "class_sessions",
+  {
+    id: serial("id").primaryKey(),
+    instituteId: instituteId(),
+    batchId: integer("batch_id").notNull().references(() => batches.id),
+    heldOn: date("held_on").notNull(),
+    topic: text("topic"),
+    markedBy: integer("marked_by").notNull().references(() => users.id),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique().on(t.batchId, t.heldOn)],
+);
+
+export const attendance = pgTable(
+  "attendance",
+  {
+    id: serial("id").primaryKey(),
+    sessionId: integer("session_id").notNull().references(() => classSessions.id, { onDelete: "cascade" }),
+    enrollmentId: integer("enrollment_id").notNull().references(() => enrollments.id),
+    status: text("status", { enum: ["present", "absent", "late", "leave"] }).notNull(),
+  },
+  (t) => [unique().on(t.sessionId, t.enrollmentId), index().on(t.enrollmentId)],
+);
+
+/** Where a batch is in its syllabus, plus the notes link shared for that module. */
+export const batchModules = pgTable(
+  "batch_modules",
+  {
+    id: serial("id").primaryKey(),
+    instituteId: instituteId(),
+    batchId: integer("batch_id").notNull().references(() => batches.id),
+    name: text("name").notNull(),
+    startedOn: date("started_on"),
+    doneOn: date("done_on"),
+    link: text("link"),
+    updatedBy: integer("updated_by").notNull().references(() => users.id),
+  },
+  (t) => [unique().on(t.batchId, t.name)],
+);

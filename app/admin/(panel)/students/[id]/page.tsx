@@ -9,6 +9,7 @@ import { accountOf } from "@/lib/admin/accounts";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { enrolOptions } from "@/lib/admin/options";
+import { summariesFor } from "@/lib/admin/register";
 import { today } from "@/lib/admin/util";
 import { addEnrolment, updateStudent } from "../actions";
 
@@ -30,9 +31,10 @@ export default async function Student({ params }: { params: Promise<{ id: string
       .orderBy(asc(e.id)),
     enrolOptions(user.instituteId),
   ]);
-  const [accounts, paidSlips] = await Promise.all([
+  const [accounts, paidSlips, presence] = await Promise.all([
     Promise.all(taken.map((t) => accountOf(db(), t.e.id))),
     taken.length ? db().select().from(r).where(inArray(r.enrollmentId, taken.map((t) => t.e.id))).orderBy(desc(r.id)) : Promise.resolve([]),
+    summariesFor(taken.map((t) => t.e.id)),
   ]);
 
   return (
@@ -49,6 +51,7 @@ export default async function Student({ params }: { params: Promise<{ id: string
           setBy={t.by}
           batchName={t.batch}
           account={accounts[i]}
+          attendance={presence.get(t.e.id)!}
           receipts={paidSlips.filter((x) => x.enrollmentId === t.e.id)}
           batches={options.batches.filter((x) => x.courseId === t.e.courseId)}
           isAdmin={user.role === "admin"}

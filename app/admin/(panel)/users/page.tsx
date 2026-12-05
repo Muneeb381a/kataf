@@ -22,7 +22,7 @@ export default async function Users() {
           <Input label="Name" name="name" required />
           <Input label="Username" name="username" required autoComplete="off" />
           <Input label="Password" name="password" type="password" required minLength={10} autoComplete="new-password" />
-          <Select label="Role" name="role" options={[["office", "Office"], ["admin", "Admin"]]} />
+          <Select label="Role" name="role" options={[["office", "Office"], ["teacher", "Teacher"], ["admin", "Admin"]]} />
         </ActionForm>
       </Card>
       {rows.map((r) => (
