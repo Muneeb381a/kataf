@@ -18,6 +18,7 @@ const icons: Record<string, string> = {
   receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
   wallet: "M4 7h15a1 1 0 0 1 1 1v11H5a1 1 0 0 1-1-1zM4 7l11-3v3M16 13h.01",
   chart: "M4 20h16M7 17v-6M12 17V5M17 17v-9",
+  code: "M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14",
   key: "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 11h9M18 11v4M21 11v3",
 };
 

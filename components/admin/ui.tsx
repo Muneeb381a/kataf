@@ -69,3 +69,12 @@ export function Table({ head, rows, empty }: { head: string[]; rows: React.React
     </div>
   );
 }
+
+export function Area({ label, wide = true, mono, ...p }: { label: string; wide?: boolean; mono?: boolean } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <label className={`block ${wide ? "col-span-full" : ""}`}>
+      <span className="mb-1 block text-[13px] font-medium text-muted">{p.required ? `${label} *` : label}</span>
+      <textarea rows={4} className={`${inputCls} ${mono ? "font-mono text-[13.5px]" : ""}`} {...p} />
+    </label>
+  );
+}

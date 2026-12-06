@@ -12,7 +12,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
     <PortalShell
       label={`Student portal · ${student.rollNo}`}
       name={student.name}
-      links={[["/student", "My courses"], ["/student/assignments", "Assignments"], ["/student/password", "Password"]]}
+      links={[["/student", "My courses"], ["/student/assignments", "Assignments"], ["/student/labs", "Labs"], ["/student/password", "Password"]]}
       signOut={studentLogout}
     >
       {children}

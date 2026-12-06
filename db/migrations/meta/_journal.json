@@ -43,6 +43,13 @@
       "when": 1796463950171,
       "tag": "0005_graceful_iceman",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796533862138,
+      "tag": "0006_yellow_bloodstrike",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "labs:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/labs-seed.mjs",
     "db:setup": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db-setup.mjs",
     "admin:create": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/admin-create.mjs",
     "cert:issue": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/certificates.mjs issue",
@@ -21,6 +22,7 @@
     "flyer": "node scripts/flyer.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "drizzle-orm": "^0.45.4",
     "framer-motion": "^14.1.0",
     "gray-matter": "^4.0.3",

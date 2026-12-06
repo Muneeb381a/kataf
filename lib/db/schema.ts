@@ -377,3 +377,48 @@ export const expenses = pgTable(
   },
   (t) => [index().on(t.instituteId, t.spentOn), index().on(t.staffId, t.salaryMonth)],
 );
+
+export const labTracks = ["html", "css", "js", "sql"] as const;
+export type LabCheck = { label: string; test: string };
+
+/**
+ * A coding exercise students solve in the browser. For html/css/js the checks are JavaScript
+ * expressions run on the student's page; for sql the answer is compared with the solution query.
+ */
+export const labExercises = pgTable(
+  "lab_exercises",
+  {
+    id: serial("id").primaryKey(),
+    instituteId: instituteId(),
+    track: text("track", { enum: labTracks }).notNull(),
+    title: text("title").notNull(),
+    instructions: text("instructions").notNull(),
+    starter: text("starter").notNull().default(""),
+    /** css and js: the page the student's code is added to. */
+    page: text("page").notNull().default(""),
+    checks: jsonb("checks").$type<LabCheck[]>().notNull().default([]),
+    setupSql: text("setup_sql").notNull().default(""),
+    solutionSql: text("solution_sql").notNull().default(""),
+    verifySql: text("verify_sql").notNull().default(""),
+    position: integer("position").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    createdBy: integer("created_by").notNull().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.instituteId, t.track, t.position)],
+);
+
+/** The student's last code and whether the checks have ever passed. Practice only: not part of any mark. */
+export const labProgress = pgTable(
+  "lab_progress",
+  {
+    id: serial("id").primaryKey(),
+    studentId: integer("student_id").notNull().references(() => students.id),
+    exerciseId: integer("exercise_id").notNull().references(() => labExercises.id),
+    code: text("code").notNull().default(""),
+    passed: boolean("passed").notNull().default(false),
+    passedAt: timestamp("passed_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique().on(t.studentId, t.exerciseId)],
+);

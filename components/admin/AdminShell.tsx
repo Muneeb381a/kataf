@@ -31,6 +31,7 @@ export function AdminShell({ user, children }: { user: { name: string; role: str
       links: [
         ["/admin/batches", "Batches", "layers"],
         ["/admin/courses", "Courses", "book"],
+        ["/admin/labs", "Labs", "code"],
         ...(admin ? ([["/admin/users", "Users", "key"]] as NavGroup["links"]) : []),
       ],
     },
