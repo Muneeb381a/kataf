@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Chip, Disclosure, Empty, PageHead, Stat, card } from "./kit";
 
 export type LabRow = { id: number; track: string; title: string; active: boolean; solved: number; tried: number; edit: React.ReactNode };
@@ -27,7 +28,8 @@ export function LabsAdminView({ rows, students, add }: { rows: LabRow[]; student
             <p className="mt-2 text-[13px] text-muted">
               Solved by {r.solved} of {students} students · {r.tried} tried
             </p>
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link href={`/admin/labs/${r.id}`} className="inline-block rounded-full bg-olive px-3.5 py-1.5 text-[13.5px] font-semibold text-white">▶ Try it</Link>
               <Disclosure title="Edit">{r.edit}</Disclosure>
             </div>
           </article>

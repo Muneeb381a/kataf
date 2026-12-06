@@ -65,3 +65,8 @@ export async function updateExercise(_: FormState, form: FormData): Promise<Form
   revalidatePath("/student/labs");
   return { ok: "Saved." };
 }
+
+/** The "Try" screen runs the same editor as students see, but nothing is stored. */
+export async function tryOnly(): Promise<void> {
+  await requireUser("admin");
+}
