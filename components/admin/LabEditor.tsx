@@ -30,13 +30,15 @@ export function LabEditor({
   save: (exerciseId: number, code: string, passed: boolean) => Promise<void>;
 }) {
   const [code, setCode] = useState(saved ?? starter);
-  const [doc, setDoc] = useState<string | null>(null);
+  const [doc, setDoc] = useState<string | null>(() => (track === "html" || track === "css" ? buildDoc(track, saved ?? starter, page, checks) : null));
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
   const [passed, setPassed] = useState(alreadyPassed);
   const frame = useRef<HTMLIFrameElement>(null);
   const sqlDb = useRef<import("@electric-sql/pglite").PGlite | null>(null);
   const latest = useRef(code);
+  // True only when the student pressed Run: typing alone updates the preview but is never saved or counted as solved.
+  const manual = useRef(false);
   useEffect(() => {
     latest.current = code;
   });
@@ -54,11 +56,22 @@ export function LabEditor({
       const results: boolean[] = e.data.results;
       const done = checks.map((c, i) => ({ label: c.label, ok: Boolean(results[i]) }));
       setOutcome({ checks: done, logs: e.data.logs ?? [], errors: e.data.errors ?? [] });
-      finish(done.length > 0 && done.every((c) => c.ok));
+      if (manual.current) {
+        manual.current = false;
+        finish(done.length > 0 && done.every((c) => c.ok));
+      }
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   });
+
+  // HTML and CSS redraw as the student types.
+  const live = track === "html" || track === "css";
+  useEffect(() => {
+    if (!live) return;
+    const t = setTimeout(() => setDoc(buildDoc(track, code, page, checks)), 400);
+    return () => clearTimeout(t);
+  }, [code, live, track, page, checks]);
 
   async function runSql() {
     const { PGlite } = await import("@electric-sql/pglite");
@@ -91,7 +104,11 @@ export function LabEditor({
     setBusy(true);
     setOutcome(null);
     if (track === "sql") void runSql();
-    else setDoc(buildDoc(track, code, page, checks));
+    else {
+      manual.current = true;
+      // The changing comment makes the frame reload even when the code is the same as the live preview.
+      setDoc(`${buildDoc(track, code, page, checks)}<!--${Date.now()}-->`);
+    }
   }
 
   const total = outcome?.checks.length ?? 0;
@@ -160,11 +177,11 @@ export function LabEditor({
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-line bg-white">
-            <p className="border-b border-line px-3 py-2 text-[13px] font-semibold text-muted">Preview</p>
+            <p className="border-b border-line px-3 py-2 text-[13px] font-semibold text-muted">Preview{live && <span className="ml-2 font-normal">updates as you type</span>}</p>
             {doc === null ? (
               <p className="p-6 text-[14px] text-muted">Press “Run and check” to see your page here.</p>
             ) : (
-              <iframe ref={frame} title="Preview" sandbox="allow-scripts" srcDoc={doc} className="h-[300px] w-full bg-white" />
+              <iframe ref={frame} title="Preview" sandbox="allow-scripts" srcDoc={doc} className="h-[360px] w-full bg-white" />
             )}
           </div>
         )}
