@@ -392,7 +392,9 @@ export const labExercises = pgTable(
     instituteId: instituteId(),
     track: text("track", { enum: labTracks }).notNull(),
     title: text("title").notNull(),
+    level: text("level", { enum: ["easy", "medium", "hard"] }).notNull().default("easy"),
     instructions: text("instructions").notNull(),
+    hint: text("hint").notNull().default(""),
     starter: text("starter").notNull().default(""),
     /** css and js: the page the student's code is added to. */
     page: text("page").notNull().default(""),

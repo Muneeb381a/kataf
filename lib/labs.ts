@@ -3,6 +3,18 @@
 export const trackNames = { html: "HTML", css: "CSS", js: "JavaScript", sql: "PostgreSQL" } as const;
 export type Track = keyof typeof trackNames;
 
+export const levels = ["easy", "medium", "hard"] as const;
+export const levelNames = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+export type Level = (typeof levels)[number];
+
+/** Each subject has its own colour and file name so the screens are easy to tell apart. */
+export const trackLook = {
+  html: { color: "#c2410c", soft: "#fdf0e8", file: "index.html", tag: "</>" },
+  css: { color: "#1d4ed8", soft: "#e8eefc", file: "style.css", tag: "{ }" },
+  js: { color: "#a16207", soft: "#fbf2dc", file: "script.js", tag: "JS" },
+  sql: { color: "#0f766e", soft: "#e2f3f1", file: "query.sql", tag: "SQL" },
+} as const;
+
 export type Check = { label: string; test: string };
 
 /** "Label :: expression" per line, as typed in the form. */

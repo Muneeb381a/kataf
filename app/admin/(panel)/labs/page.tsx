@@ -5,7 +5,7 @@ import { Area, Input, Select } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { labTracks } from "@/lib/db/schema";
-import { checksText, trackNames } from "@/lib/labs";
+import { checksText, levelNames, levels, trackNames } from "@/lib/labs";
 import { addExercise, updateExercise } from "./actions";
 
 function Fields({ e }: { e?: typeof schema.labExercises.$inferSelect }) {
@@ -13,8 +13,10 @@ function Fields({ e }: { e?: typeof schema.labExercises.$inferSelect }) {
     <>
       <Select label="Subject" name="track" defaultValue={e?.track ?? "html"} options={labTracks.map((t) => [t, trackNames[t]])} />
       <Input label="Title" name="title" required defaultValue={e?.title} />
+      <Select label="Level" name="level" defaultValue={e?.level ?? "easy"} options={levels.map((l) => [l, levelNames[l]])} />
       <Input label="Order (small first)" name="position" type="number" min={0} defaultValue={e?.position ?? 0} />
       <Area label="What the student must do" name="instructions" required defaultValue={e?.instructions} />
+      <Area label="Hint (shown when the student taps Hint)" name="hint" rows={2} defaultValue={e?.hint} />
       <Area label="Starting code" name="starter" mono rows={5} defaultValue={e?.starter} />
       <Area label="HTML, CSS and JavaScript: checks, one per line as  Label :: expression" name="checks" mono rows={4} defaultValue={e ? checksText(e.checks) : ""} placeholder={`Has a heading :: !!document.querySelector("h1")`} />
       <Area label="CSS and JavaScript: the page the code is added to" name="page" mono rows={4} defaultValue={e?.page} />
@@ -51,6 +53,7 @@ export default async function Labs() {
       rows={rows.map((e) => ({
         id: e.id,
         track: trackNames[e.track],
+        level: levelNames[e.level],
         title: e.title,
         active: e.active,
         solved: n(e.id, true),

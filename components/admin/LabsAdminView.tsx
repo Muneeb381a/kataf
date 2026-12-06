@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Chip, Disclosure, Empty, PageHead, Stat, card } from "./kit";
 
-export type LabRow = { id: number; track: string; title: string; active: boolean; solved: number; tried: number; edit: React.ReactNode };
+export type LabRow = { id: number; track: string; level: string; title: string; active: boolean; solved: number; tried: number; edit: React.ReactNode };
 
 export function LabsAdminView({ rows, students, add }: { rows: LabRow[]; students: number; add: React.ReactNode }) {
   const solvedAny = rows.filter((r) => r.solved > 0).length;
@@ -22,6 +22,7 @@ export function LabsAdminView({ rows, students, add }: { rows: LabRow[]; student
           <article key={r.id} className={`${card} min-w-0 p-4 ${r.active ? "" : "opacity-70"}`}>
             <div className="flex items-center gap-2">
               <Chip tone="grey">{r.track}</Chip>
+              <Chip tone={r.level === "Easy" ? "green" : r.level === "Medium" ? "amber" : "red"}>{r.level}</Chip>
               <p className="min-w-0 flex-1 truncate font-semibold">{r.title}</p>
               {!r.active && <Chip tone="amber">hidden</Chip>}
             </div>

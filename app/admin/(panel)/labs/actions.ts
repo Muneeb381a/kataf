@@ -7,12 +7,14 @@ import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { audit, id, parse, required, type FormState } from "@/lib/admin/util";
 import { labTracks } from "@/lib/db/schema";
-import { parseChecks } from "@/lib/labs";
+import { levels, parseChecks } from "@/lib/labs";
 
 const text = z.string().max(20_000).default("");
 const shape = {
   track: z.enum(labTracks),
   title: required("Title"),
+  level: z.enum(levels),
+  hint: text,
   instructions: required("Instructions"),
   position: z.coerce.number().int().min(0).max(9999).default(0),
   starter: text,

@@ -50,6 +50,13 @@
       "when": 1796533862138,
       "tag": "0006_yellow_bloodstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796539968185,
+      "tag": "0007_slim_korg",
+      "breakpoints": true
     }
   ]
 }
