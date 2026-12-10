@@ -5,7 +5,8 @@ import { receiptNo } from "@/lib/admin/fees";
 import { overviewOf } from "@/lib/admin/portal";
 import { recordOf } from "@/lib/admin/record";
 import { requireStudent } from "@/lib/admin/student-auth";
-import { rupees } from "@/lib/admin/util";
+import { rupees, today } from "@/lib/admin/util";
+import { kindOnDate, planText, type Group } from "@/lib/timetable";
 
 export default async function StudentHome() {
   const student = await requireStudent();
@@ -25,7 +26,7 @@ export default async function StudentHome() {
         return {
           id: c.id,
           course: c.course,
-          batch: c.batch ? `${c.batch.name} · ${c.batch.days} · ${c.batch.time}` : "Batch not decided yet",
+          batch: c.batch ? `${c.batch.name} · ${c.batch.time} · ${planText(c.track as Group)}${kindOnDate(c.track as Group, today()) ? ` · Today: ${kindOnDate(c.track as Group, today())}` : ""}` : "Batch not decided yet",
           attendance: c.attendance.percent,
           min: institute.minAttendance,
           fee: {

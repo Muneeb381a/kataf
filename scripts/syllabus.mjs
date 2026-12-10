@@ -116,7 +116,10 @@ const glanceRows = (list) =>
     .join("");
 
 const paths = [
-  ["Office professional", ["computer-essentials"]],
+  ["Office professional", ["computer-essentials", "microsoft-office"]],
+  ["Online store owner", ["shopify", "digital-marketing"]],
+  ["Data and databases", ["microsoft-office", "database-management"]],
+  ["Freelancer", ["graphic-designing", "freelancing"]],
   ["Designer", ["graphic-designing", "graphic-designing-advanced"]],
   ["Video editor", ["video-editing"]],
   ["Digital marketer", ["digital-marketing", "ai"]],
@@ -140,12 +143,12 @@ const front = `<section>
   <div class="rule"></div>
   <div class="grid3">
     <div class="card"><h5>Session</h5><b class="serif" style="font-size:20pt;font-weight:400">${HOURS_PER_SESSION} hours</b><p class="muted" style="margin-top:1mm">Each class is a working session on your own computer.</p></div>
-    <div class="card"><h5>Week</h5><b class="serif" style="font-size:20pt;font-weight:400">3 sessions</b><p class="muted" style="margin-top:1mm">6 hours a week. Full Stack runs 4 sessions, 8 hours a week.</p></div>
+    <div class="card"><h5>Week</h5><b class="serif" style="font-size:20pt;font-weight:400">3 + 3 days</b><p class="muted" style="margin-top:1mm">3 theory days and 3 practical days. Basic theory: Sat, Mon, Wed. Advanced theory: Tue, Thu, Fri.</p></div>
     <div class="card"><h5>Plus</h5><b class="serif" style="font-size:20pt;font-weight:400">Practice</b><p class="muted" style="margin-top:1mm">Expect a few hours of your own practice each week. It is not counted in the totals.</p></div>
   </div>
   <p class="est" style="margin-top:5mm">All durations in this document are estimates for planning. Final batch length, dates and fees are confirmed in writing at admission.</p>
   <h3 class="serif" style="font-size:18pt;margin-top:8mm">Courses at a glance</h3>
-  <p class="mono" style="margin:4mm 0 1mm"><span class="badge">Beginner</span> &nbsp;No experience needed</p>
+  <p class="mono" style="margin:4mm 0 1mm"><span class="badge">Basic</span> &nbsp;No experience needed</p>
   <table><thead><tr><th>Course</th><th class="r">Duration</th><th class="r">Schedule</th><th class="r">Total</th></tr></thead><tbody>${glanceRows(beginner)}</tbody></table>
   <p class="mono" style="margin:6mm 0 1mm"><span class="badge adv">Advanced</span> &nbsp;Professional tracks</p>
   <table><thead><tr><th>Course</th><th class="r">Duration</th><th class="r">Schedule</th><th class="r">Total</th></tr></thead><tbody>${glanceRows(advanced)}</tbody></table>
@@ -182,7 +185,7 @@ const front = `<section>
 const courseHtml = (c) => {
   const adv = c.track === "advanced";
   return `<section class="break">
-  <div class="chead"><div><p class="mono num">Course ${order.indexOf(c.slug) + 1} of ${courses.length}</p><div class="cname serif">${esc(c.name)}</div></div><span class="badge mono ${adv ? "adv" : ""}">${adv ? "Advanced" : "Beginner"}</span></div>
+  <div class="chead"><div><p class="mono num">Course ${order.indexOf(c.slug) + 1} of ${courses.length}</p><div class="cname serif">${esc(c.name)}</div></div><span class="badge mono ${adv ? "adv" : ""}">${adv ? "Advanced" : "Basic"}</span></div>
   <div class="stats">${stat(c.weeks, "weeks")}${stat(`${c.perWeek} × ${HOURS_PER_SESSION} h`, "per week")}${stat(c.totalHours + " h", "class time")}${stat("4–8 wk", "internship")}</div>
   <p class="est">Estimated durations. Class time is hands-on sessions only, not self-practice or the internship.</p>
   <p class="lead" style="max-width:none">${esc(c.overview)}</p>

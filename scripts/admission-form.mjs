@@ -93,7 +93,7 @@ const courseTable = (track, label) => `<table><tr><th class="c">✓</th><th>${la
   .join("")}</table>`;
 
 const batchTable = (key, label) => `<table><tr><th class="c">✓</th><th>${label}</th><th>Time and days</th></tr>${batches[key].slots
-  .map((s) => `<tr><td class="c"><span class="tick"></span></td><td>${esc(s.name)}</td><td style="font-size:7.4pt;white-space:nowrap">${esc(s.time.replaceAll(":00", ""))} · ${s.days.join("/")}</td></tr>`)
+  .map((s) => `<tr><td class="c"><span class="tick"></span></td><td>${esc(s.name)}</td><td style="font-size:7.4pt;white-space:nowrap">${esc(s.time.replaceAll(":00", ""))} · Mon–Sat</td></tr>`)
   .join("")}</table>`;
 
 const page1 = `<section class="page">${stripes}

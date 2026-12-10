@@ -74,7 +74,7 @@ body { width: 210mm; height: 297mm; overflow: hidden; font-family: 'Outfit', san
   <div class="head"><img src="${logoLight}" alt="Al-Kausar Computer Institute"><span class="pill mono">Enrol today</span></div>
 
   <div class="hero">
-    <p class="kick mono">New batches · Beginner and advanced</p>
+    <p class="kick mono">New batches · Basic and advanced</p>
     <h1 class="h1 serif">Admissions<br><i>open.</i></h1>
     <p class="sub">Learn a skill you can <b>earn from</b>. Hands-on classes, a real <b>internship</b> and a <b>certificate</b> anyone can verify online.</p>
   </div>
@@ -83,7 +83,7 @@ body { width: 210mm; height: 297mm; overflow: hidden; font-family: 'Outfit', san
   <div class="panel">
     <h3 class="serif">Pick your course</h3>
     <div class="cols">
-      <div><h4>Beginner</h4><ul>${courses.filter((c) => c.track === "beginner").map(row).join("")}</ul></div>
+      <div><h4>Basic</h4><ul>${courses.filter((c) => c.track === "beginner").map(row).join("")}</ul></div>
       <div><h4 class="adv">Advanced</h4><ul>${courses.filter((c) => c.track === "advanced").map(row).join("")}</ul>
         <p class="note" style="margin-top:4mm"><b style="color:#033703">Not sure which one?</b> Tell us your goal and we will suggest the right course.</p></div>
     </div>

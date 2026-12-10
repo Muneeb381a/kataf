@@ -81,7 +81,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               ← Academy
             </Link>
             <p className="label mb-6 mt-8 text-olive">
-              Course {c.num} · {c.track === "advanced" ? "Advanced" : "Beginner"}
+              Course {c.num} · {c.track === "advanced" ? "Advanced" : "Basic"}
             </p>
             <h1 className="display max-w-[14ch]">{c.name}</h1>
             <p className="mt-6 max-w-[40ch] font-serif text-[24px] leading-snug text-muted md:text-[32px]">{c.tagline}</p>

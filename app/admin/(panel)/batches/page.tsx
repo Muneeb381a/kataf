@@ -4,15 +4,23 @@ import { BatchesView } from "@/components/admin/BatchesView";
 import { Input, Select, grid } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
+import { today } from "@/lib/admin/util";
+import { kindOnDate, planText, week, type Day, type Group } from "@/lib/timetable";
 import { addBatch, updateBatch } from "./actions";
 
 const statuses: [string, string][] = [["upcoming", "Upcoming"], ["running", "Running"], ["finished", "Finished"]];
+
+/** Today's day name in Pakistan, or undefined on Sunday. */
+function todayName(): Day | undefined {
+  const name = new Date(`${today()}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+  return week.find((d) => d === name);
+}
 
 export default async function Batches() {
   const user = await requireUser();
   const { batches: b, courses: c, enrollments: e, students: s, users: u } = schema;
   const [rows, courses, filled, teachers] = await Promise.all([
-    db().select({ b, course: c.name }).from(b).innerJoin(c, eq(c.id, b.courseId)).where(eq(b.instituteId, user.instituteId)).orderBy(desc(b.id)),
+    db().select({ b, course: c.name, track: c.track }).from(b).innerJoin(c, eq(c.id, b.courseId)).where(eq(b.instituteId, user.instituteId)).orderBy(desc(b.id)),
     db().select().from(c).where(and(eq(c.instituteId, user.instituteId), eq(c.active, true))).orderBy(asc(c.id)),
     db()
       .select({ batchId: e.batchId, n: count() })
@@ -32,7 +40,7 @@ export default async function Batches() {
             <Select label="Course" name="courseId" required options={[["", "Choose"], ...courses.map((x): [number, string] => [x.id, x.name])]} />
             <Input label="Batch name" name="name" required placeholder="e.g. GD Morning Jan" />
             <Select label="For" name="gender" options={[["men", "Men"], ["women", "Women"]]} />
-            <Input label="Days" name="days" required placeholder="Mon, Wed, Fri" />
+            <Input label="Days" name="days" required defaultValue="Mon to Sat" />
             <Input label="Time" name="time" required placeholder="9:00 am – 11:00 am" />
             <Input label="Teacher name" name="teacher" />
             <Select label="Teacher login" name="teacherId" options={logins} />
@@ -42,8 +50,11 @@ export default async function Batches() {
             <Select label="Status" name="status" options={statuses} />
           </ActionForm>
       }
-      rows={rows.map(({ b: x, course }) => ({
+      today={todayName()}
+      rows={rows.map(({ b: x, course, track }) => ({
         id: x.id,
+        plan: planText(track as Group),
+        todayKind: kindOnDate(track as Group, today()),
         name: x.name,
         course,
         gender: x.gender,

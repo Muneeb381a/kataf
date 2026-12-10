@@ -200,6 +200,10 @@ const art = {
   "full-stack-development": FullStack,
   ai: AI,
   "digital-marketing": Marketing,
+  "shopify": Marketing,
+  "microsoft-office": Office,
+  "freelancing": Marketing,
+  "database-management": Backend,
 } as const;
 
 export function CourseArt({ slug, className = "" }: { slug: string; className?: string }) {

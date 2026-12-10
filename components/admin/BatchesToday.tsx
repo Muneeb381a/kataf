@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Chip, Empty, PageHead, Stat, card } from "./kit";
 
-export type TodayBatch = { id: number; name: string; course: string; days: string; time: string; room: string | null; students: number; marked: boolean };
+export type TodayBatch = { id: number; name: string; course: string; days: string; time: string; room: string | null; students: number; marked: boolean; kind: "Theory" | "Practical" | null };
 
 export function BatchesToday({ title, rows }: { title: string; rows: TodayBatch[] }) {
   const done = rows.filter((r) => r.marked).length;
@@ -23,7 +23,10 @@ export function BatchesToday({ title, rows }: { title: string; rows: TodayBatch[
             </p>
             <p className="mt-1 text-[14px] font-semibold text-olive">{r.course}</p>
             <p className="text-[13px] text-muted">{[r.days, r.time, r.room].filter(Boolean).join(" · ")}</p>
-            <p className="mt-2 text-[13px]"><b>{r.students}</b> {r.students === 1 ? "student" : "students"}</p>
+            <p className="mt-2 flex items-center justify-between gap-2 text-[13px]">
+              <span><b>{r.students}</b> {r.students === 1 ? "student" : "students"}</span>
+              {r.kind && <Chip tone={r.kind === "Theory" ? "green" : "amber"}>{`Today: ${r.kind}`}</Chip>}
+            </p>
           </Link>
         ))}
       </div>

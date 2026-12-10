@@ -7,7 +7,7 @@ import { modulesOf, summariesFor } from "./register";
 export async function enrolmentsOf(studentId: number) {
   const { enrollments: e, courses: c, batches: b } = schema;
   return db()
-    .select({ id: e.id, batchId: e.batchId, course: c.name, slug: c.slug, batch: b })
+    .select({ id: e.id, batchId: e.batchId, course: c.name, slug: c.slug, track: c.track, batch: b })
     .from(e)
     .innerJoin(c, eq(c.id, e.courseId))
     .leftJoin(b, eq(b.id, e.batchId))

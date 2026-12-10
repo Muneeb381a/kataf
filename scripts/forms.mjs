@@ -97,7 +97,7 @@ const sheet = (c) => {
     })
     .join("");
   return `<section class="page ${dense ? "dense" : ""}">
-  <div class="top"><img src="${logo}" alt=""><div style="text-align:right"><span class="badge mono ${adv ? "adv" : ""}">${adv ? "Advanced" : "Beginner"} course</span><p class="mono muted" style="margin-top:1.6mm">Course ${order.indexOf(c.slug) + 1} of ${courses.length}</p></div></div>
+  <div class="top"><img src="${logo}" alt=""><div style="text-align:right"><span class="badge mono ${adv ? "adv" : ""}">${adv ? "Advanced" : "Basic"} course</span><p class="mono muted" style="margin-top:1.6mm">Course ${order.indexOf(c.slug) + 1} of ${courses.length}</p></div></div>
   <div class="ctitle serif">${esc(c.name)}</div>
   <p class="tag">${esc(firstSentence(c.overview))}</p>
   <div class="stats">

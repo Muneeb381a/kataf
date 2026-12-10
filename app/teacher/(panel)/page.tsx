@@ -3,12 +3,13 @@ import { BatchesToday } from "@/components/admin/BatchesToday";
 import { requireMember } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { today } from "@/lib/admin/util";
+import { kindOnDate, type Group } from "@/lib/timetable";
 
 export default async function MyBatches() {
   const user = await requireMember();
   const { batches: b, courses: c, classSessions: s } = schema;
   const rows = await db()
-    .select({ b, course: c.name })
+    .select({ b, course: c.name, track: c.track })
     .from(b)
     .innerJoin(c, eq(c.id, b.courseId))
     .where(and(eq(b.instituteId, user.instituteId), ne(b.status, "finished"), user.role === "teacher" ? eq(b.teacherId, user.id) : undefined))
@@ -30,11 +31,12 @@ export default async function MyBatches() {
   return (
     <BatchesToday
       title={user.role === "teacher" ? "My batches" : "Attendance"}
-      rows={rows.map(({ b: x, course }) => ({
+      rows={rows.map(({ b: x, course, track }) => ({
         id: x.id,
         name: x.name,
         course,
         days: x.days,
+        kind: kindOnDate(track as Group, today()),
         time: x.time,
         room: x.room,
         students: sizes.find((n) => n.id === x.id)?.n ?? 0,

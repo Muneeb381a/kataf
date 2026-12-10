@@ -14,7 +14,7 @@ const copy: Record<Track, { title: string; blurb: string }> = {
   },
   advanced: {
     title: "Go professional",
-    blurb: "Career tracks for people who want to build production software. Expect depth, code review and real systems.",
+    blurb: "Career courses: web, full stack, databases, marketing, freelancing and advanced design. Expect more depth and real work.",
   },
 };
 
@@ -47,7 +47,7 @@ export function CourseBrowser() {
             >
               <span>
                 <span className="label block opacity-80">{t === "beginner" ? "Level 1" : "Level 2"}</span>
-                <span className="font-serif text-[26px] capitalize leading-tight tracking-[-0.02em]">{t}</span>
+                <span className="font-serif text-[26px] leading-tight tracking-[-0.02em]">{t === "beginner" ? "Basic" : "Advanced"}</span>
               </span>
               <span className="label rounded border border-current px-2.5 py-1">{count(t)} courses</span>
             </button>
@@ -141,7 +141,7 @@ function AdvancedCard({ c }: { c: Course }) {
           <i className="block h-2 w-2 rounded-full bg-paper/40" />
           <i className="block h-2 w-2 rounded-full bg-wheat" />
         </span>
-        <span className="label text-[11px] normal-case tracking-normal text-paper/60">~/kataf-academy/{c.slug}</span>
+        <span className="label text-[11px] normal-case tracking-normal text-paper/60">~/al-kausar/{c.slug}</span>
         <span className="label ml-auto rounded bg-wheat px-2 py-0.5 text-ink">Advanced</span>
       </div>
 

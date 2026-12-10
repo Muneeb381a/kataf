@@ -123,6 +123,30 @@ export const internshipRoles: Record<string, { role: string; summary: string; ta
     ],
     practise: "Numbers, deadlines and client communication",
   },
+  "shopify": {
+    role: "E-commerce intern",
+    summary: "Help set up and run real online stores.",
+    tasks: ["Add and tidy products and collections", "Prepare banners and product posts", "Help track orders and customer messages"],
+    practise: "Accuracy, customer replies and deadlines",
+  },
+  "microsoft-office": {
+    role: "Office intern",
+    summary: "Do real document and spreadsheet work.",
+    tasks: ["Type and format letters and reports", "Keep records in Excel", "Prepare slides for the team"],
+    practise: "Accuracy, privacy and working to a deadline",
+  },
+  "freelancing": {
+    role: "Freelance operations intern",
+    summary: "See how client work is handled from enquiry to delivery.",
+    tasks: ["Draft proposals checked by a lead", "Prepare portfolio samples", "Keep track of tasks and deadlines"],
+    practise: "Client messages, deadlines and honesty",
+  },
+  "database-management": {
+    role: "Database intern",
+    summary: "Work with real data structures under supervision.",
+    tasks: ["Write queries and reports", "Clean and import data", "Help document tables and test backups"],
+    practise: "Care with private data and accuracy",
+  },
 };
 
 export const internshipGets = [

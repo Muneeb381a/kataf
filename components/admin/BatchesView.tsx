@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { WeekPlan } from "./WeekPlan";
+import type { Day, Kind } from "@/lib/timetable";
 import { Bar, Chip, Disclosure, Empty, PageHead, Stat, card, pill, type Tone } from "./kit";
 
-export type BatchCard = { id: number; name: string; course: string; gender: "men" | "women"; days: string; time: string; teacher: string | null; room: string | null; startsOn: string | null; seats: number; taken: number; status: "upcoming" | "running" | "finished"; edit: React.ReactNode };
+export type BatchCard = { id: number; name: string; course: string; gender: "men" | "women"; days: string; time: string; teacher: string | null; room: string | null; startsOn: string | null; seats: number; taken: number; status: "upcoming" | "running" | "finished"; edit: React.ReactNode; plan: string; todayKind: Kind | null };
 
 const toneOf: Record<BatchCard["status"], Tone> = { running: "green", upcoming: "amber", finished: "grey" };
 const order = ["running", "upcoming", "finished"] as const;
 
-export function BatchesView({ rows, add }: { rows: BatchCard[]; add: React.ReactNode }) {
+export function BatchesView({ rows, add, today }: { rows: BatchCard[]; add: React.ReactNode; today?: Day }) {
   const live = rows.filter((r) => r.status !== "finished");
   const free = live.reduce((n, r) => n + Math.max(r.seats - r.taken, 0), 0);
   return (
@@ -17,6 +19,7 @@ export function BatchesView({ rows, add }: { rows: BatchCard[]; add: React.React
         <Stat label="Upcoming" value={rows.filter((r) => r.status === "upcoming").length} tone="amber" />
         <Stat label="Free seats" value={free} tone="grey" />
       </div>
+      <WeekPlan today={today} />
       <div className="mb-4">
         <Disclosure title="+ New batch" open={!rows.length}>{add}</Disclosure>
       </div>
@@ -35,6 +38,10 @@ export function BatchesView({ rows, add }: { rows: BatchCard[]; add: React.React
                 <Chip tone={toneOf[r.status]}>{r.status}</Chip>
               </p>
               <p className="text-[14px] font-semibold text-olive">{r.course} · {r.gender === "men" ? "Men" : "Women"}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+                {r.todayKind && r.status === "running" && <Chip tone={r.todayKind === "Theory" ? "green" : "amber"}>{`Today: ${r.todayKind}`}</Chip>}
+                {r.plan}
+              </p>
               <p className="text-[13px] text-muted">{[r.teacher ?? "No teacher yet", r.room, r.startsOn && `starts ${r.startsOn}`].filter(Boolean).join(" · ")}</p>
               <p className="mb-1 mt-3 flex justify-between text-[13px]">
                 <span>{r.taken} of {r.seats} seats filled</span>

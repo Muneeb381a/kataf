@@ -18,6 +18,7 @@ try {
     const r = await sql`insert into courses (institute_id, slug, name, track, weeks) values (1, ${c.slug}, ${c.name}, ${c.track}, ${weeks})
       on conflict (institute_id, slug) do nothing returning id`;
     added += r.length;
+    await sql`update courses set track = ${c.track} where institute_id = 1 and slug = ${c.slug} and track <> ${c.track}`;
   }
   // Admissions made before fees existed get their fee schedule now.
   const missing = await sql`select id, institute_id, admitted_on::text as "admittedOn", admission_fee as "admissionFee", course_fee as "courseFee", discount, installments
