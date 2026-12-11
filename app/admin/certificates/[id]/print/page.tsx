@@ -9,24 +9,33 @@ import { certificateCss } from "@/lib/admin/print-css";
 
 const longDate = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-export default async function PrintCertificate({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }> };
+
+async function certificateFor(raw: string) {
   const user = await requireUser();
-  const raw = (await params).id;
   // "sample" shows the design without issuing anything.
-  let shown = { name: "Student Name", course: "Web Development", issued: "1 January 2027", code: "AK-2027-SAMPLE", sample: true };
-  if (raw !== "sample") {
-    const k = schema.certificates;
-    const [c] = await db().select().from(k).where(and(eq(k.id, asId(raw)), eq(k.instituteId, user.instituteId)));
-    // A revoked certificate must not be printed again.
-    if (!c || c.revoked) notFound();
-    shown = { name: c.studentName, course: c.course, issued: longDate(c.issuedOn), code: c.code, sample: false };
-  }
+  if (raw === "sample") return { name: "Student Name", course: "Web Development", issued: "1 January 2027", code: "AK-2027-SAMPLE", sample: true };
+  const k = schema.certificates;
+  const [c] = await db().select().from(k).where(and(eq(k.id, asId(raw)), eq(k.instituteId, user.instituteId)));
+  // A revoked certificate must not be printed again.
+  if (!c || c.revoked) notFound();
+  return { name: c.studentName, course: c.course, issued: longDate(c.issuedOn), code: c.code, sample: false };
+}
+
+// The browser uses the page title as the file name in "Save as PDF".
+export async function generateMetadata({ params }: Props) {
+  const c = await certificateFor((await params).id);
+  return { title: { absolute: `Certificate - ${c.name} - ${c.code}` } };
+}
+
+export default async function PrintCertificate({ params }: Props) {
+  const shown = await certificateFor((await params).id);
 
   return (
     <>
       <style>{certificateCss}</style>
       <PrintBar />
-      <p className="no-print pb-3 text-center text-[13px] text-muted">In the print window choose Landscape, margins None, and turn on Background graphics.</p>
+      <p className="no-print pb-3 text-center text-[13px] text-muted">For a PDF, press the button and choose "Save as PDF". Choose Landscape, margins None, and turn on Background graphics.</p>
       <main className="cert-sheet">
         <Certificate {...shown} />
       </main>
