@@ -4,7 +4,7 @@ import { UsersView } from "@/components/admin/UsersView";
 import { Input, Select, grid } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
-import { addUser, setUserActive } from "./actions";
+import { addUser, resetPassword, setUserActive } from "./actions";
 
 export default async function Users() {
   const user = await requireUser("admin");
@@ -30,10 +30,20 @@ export default async function Users() {
         you: r.id === user.id,
         toggle:
           r.id !== user.id ? (
-            <ActionForm action={setUserActive} submit={r.active ? "Disable" : "Enable"}>
-              <input type="hidden" name="id" value={r.id} />
-              <input type="hidden" name="active" value={r.active ? "no" : "yes"} />
-            </ActionForm>
+            <>
+              <ActionForm action={setUserActive} submit={r.active ? "Disable" : "Enable"}>
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="active" value={r.active ? "no" : "yes"} />
+              </ActionForm>
+              <details className="open:w-full">
+                <summary className="link-quiet cursor-pointer text-[13px]">New password</summary>
+                <ActionForm action={resetPassword} submit="Save password" resetOnOk className="mt-2 flex flex-wrap items-end gap-3">
+                  <input type="hidden" name="id" value={r.id} />
+                  {/* Shown as typed, so the admin can read it out without a typing mistake. */}
+                  <Input label={`New password for ${r.username}`} name="password" required minLength={10} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+                </ActionForm>
+              </details>
+            </>
           ) : undefined,
       }))}
     />

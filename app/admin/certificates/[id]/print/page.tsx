@@ -35,7 +35,7 @@ export default async function PrintCertificate({ params }: Props) {
     <>
       <style>{certificateCss}</style>
       <PrintBar />
-      <p className="no-print pb-3 text-center text-[13px] text-muted">For a PDF, press the button and choose "Save as PDF". Choose Landscape, margins None, and turn on Background graphics.</p>
+      <p className="no-print pb-3 text-center text-[13px] text-muted">For a PDF, press the button and choose &quot;Save as PDF&quot;. Choose Landscape, margins None, and turn on Background graphics.</p>
       <main className="cert-sheet">
         <Certificate {...shown} />
       </main>
