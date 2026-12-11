@@ -1,7 +1,7 @@
 // Issue, list and revoke Kataf Academy certificates.
 //   npm run cert:issue -- "Student Name" "Full Stack Development" [YYYY-MM-DD]
 //   npm run cert:list
-//   npm run cert:revoke -- KTF-2026-ABC123
+//   npm run cert:revoke -- AK-2026-ABC123
 // Needs DATABASE_URL or NEONDATABASE_URL (read from .env or .env.local).
 import { randomInt } from "node:crypto";
 import postgres from "postgres";
@@ -14,7 +14,7 @@ if (!url) {
 const sql = postgres(url, { max: 1 });
 const [cmd, ...args] = process.argv.slice(2);
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
-const makeCode = (year) => `KTF-${year}-${Array.from({ length: 6 }, () => CHARS[randomInt(CHARS.length)]).join("")}`;
+const makeCode = (year) => `AK-${year}-${Array.from({ length: 6 }, () => CHARS[randomInt(CHARS.length)]).join("")}`;
 const site = process.env.SITE_URL ?? "https://www.alkausarci.com";
 
 try {
@@ -34,7 +34,7 @@ try {
     }
   } else if (cmd === "revoke") {
     const [code] = args;
-    if (!code) throw new Error("Usage: cert:revoke -- KTF-2026-ABC123");
+    if (!code) throw new Error("Usage: cert:revoke -- AK-2026-ABC123");
     const r = await sql`update certificates set revoked = true where code = ${code.toUpperCase()} returning code`;
     console.log(r.length ? `Revoked ${code}` : "No such certificate");
   } else if (cmd === "list") {

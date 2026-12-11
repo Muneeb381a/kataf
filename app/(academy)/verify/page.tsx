@@ -27,7 +27,7 @@ export default function VerifyPage() {
           <div className="mt-10 max-w-[520px]">
             <VerifyForm />
           </div>
-          <p className="label mt-8 text-muted">The ID looks like KTF-2026-A7K3PQ, top left of the certificate.</p>
+          <p className="label mt-8 text-muted">The ID looks like AK-2026-A7K3PQ, at the bottom of the certificate, next to the QR code.</p>
         </div>
         <div className="lg:col-span-5 lg:col-start-8">
           <div className="stage p-5 md:p-8">

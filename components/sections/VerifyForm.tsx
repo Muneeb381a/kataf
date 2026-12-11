@@ -25,7 +25,7 @@ export function VerifyForm({ initial = "" }: { initial?: string }) {
           id="cert-code"
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="KTF-2026-A7K3PQ"
+          placeholder="AK-2026-A7K3PQ"
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}

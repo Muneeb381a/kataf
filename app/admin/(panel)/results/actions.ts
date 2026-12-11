@@ -10,7 +10,7 @@ import { recordFor } from "@/lib/admin/own";
 import { audit, id, optional, parse, required, today, type FormState } from "@/lib/admin/util";
 
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // matches CODE_RE: no 0/O/1/I
-const newCode = () => `KTF-${today().slice(0, 4)}-${Array.from({ length: 6 }, () => CHARS[randomInt(CHARS.length)]).join("")}`;
+const newCode = () => `AK-${today().slice(0, 4)}-${Array.from({ length: 6 }, () => CHARS[randomInt(CHARS.length)]).join("")}`;
 
 const refresh = (enrollmentId: number) => revalidatePath(`/admin/results/${enrollmentId}`);
 

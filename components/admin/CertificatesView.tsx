@@ -15,7 +15,9 @@ export function CertificatesView({ ready, issued }: { ready: Ready[]; issued: Is
   const revoked = issued.filter((x) => x.revoked).length;
   return (
     <>
-      <PageHead title="Certificates" sub="Issued only when marks, attendance and fees are all in order. Each one can be verified online." />
+      <PageHead title="Certificates" sub="Issued only when marks, attendance and fees are all in order. Each one can be verified online.">
+        <Link href="/admin/certificates/sample/print" target="_blank" className={pill}>View sample design ↗</Link>
+      </PageHead>
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Ready to issue" value={ready.length} tone={ready.length ? "amber" : "grey"} />
         <Stat label="Valid certificates" value={issued.length - revoked} />

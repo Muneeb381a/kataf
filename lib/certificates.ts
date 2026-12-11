@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 
-/** KTF-2026-A7K3PQ */
-export const CODE_RE = /^KTF-\d{4}-[A-HJ-NP-Z2-9]{6}$/;
+/** AK-2026-A7K3PQ */
+export const CODE_RE = /^AK-\d{4}-[A-HJ-NP-Z2-9]{6}$/;
 
 export const normalizeCode = (raw: string) => decodeURIComponent(raw).trim().toUpperCase().replace(/\s+/g, "");
 

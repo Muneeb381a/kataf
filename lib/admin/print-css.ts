@@ -6,18 +6,12 @@ const shared = `
 
 export const certificateCss = `@page { size: A4 landscape; margin: 0; }
 ${shared}
-.sheet { width: 297mm; height: 209mm; padding: 9mm; }
-.frame { height: 100%; border: 1.6mm solid #065a10; padding: 2mm; }
-.inner { height: 100%; border: 0.6mm solid #b00000; padding: 8mm 18mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.inner img.logo { width: 32mm; height: 32mm; }
-.inner h1 { font-size: 38pt; line-height: 1.1; color: #065a10; margin-top: 3mm; }
-.inner h2 { font-size: 13pt; letter-spacing: 0.2em; text-transform: uppercase; color: #b00000; }
-.name { font-size: 30pt; font-style: italic; border-bottom: 0.5mm solid #16211a; min-width: 150mm; margin: 3mm 0; }
-.course { font-size: 21pt; font-weight: 700; color: #b00000; }
-.foot { margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr 34mm 1fr; gap: 14mm; align-items: end; font-size: 10pt; }
-.foot .sign { border-top: 0.4mm solid #16211a; padding-top: 1mm; font-weight: 600; }
-.qr svg { width: 28mm; height: 28mm; display: block; margin: 0 auto; }
-.code { font-family: monospace; font-size: 10pt; margin-top: 1mm; }
+.cert-sheet { margin: 0 auto 24px; max-width: 297mm; padding: 0 8px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.cert { display: block; width: 100%; height: auto; box-shadow: 0 20px 50px -25px rgba(0,0,0,0.45); }
+@media print {
+  .cert-sheet { margin: 0; padding: 0; max-width: none; }
+  .cert { width: 297mm; height: 209.6mm; box-shadow: none; }
+}
 `;
 
 export const letterCss = `@page { size: A4; margin: 0; }

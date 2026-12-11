@@ -37,41 +37,42 @@ export default async function VerifyResult({ params }: { params: Promise<{ code:
           <SectionLabel>Certificate check</SectionLabel>
         </div>
 
+        {/* Built for the phone that has just scanned the QR code: the answer fills the first screen. */}
         {result.status === "valid" && (
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-6">
-            <div className="lg:col-span-7">
-              <p className="label mb-4 inline-flex items-center gap-2 rounded border border-olive bg-olive-tint px-3 py-1.5 text-olive-deep">
-                <span aria-hidden="true">✓</span> Verified
-              </p>
-              <h1 className="display !text-[44px] md:!text-[72px]">This certificate is genuine.</h1>
-              <p className="mt-6 max-w-[48ch] text-muted">
-                It was issued by Al-Kausar Computer Institute to the person below, for completing the course shown.
-              </p>
+          <article className="mx-auto max-w-[560px] overflow-hidden rounded-2xl border-2 border-[#065a10] bg-white text-center shadow-[0_24px_60px_-30px_rgba(6,90,16,0.55)]">
+            <div className="bg-[#065a10] px-6 pb-6 pt-7 text-white">
+              <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-white text-[#065a10] ring-8 ring-white/20" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="h-11 w-11" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+              <h1 className="mt-4 font-serif text-[34px] leading-tight">Verified</h1>
+              <p className="mt-1 text-[15px] text-white/85">This certificate is genuine.</p>
             </div>
-            <div className="lg:col-span-5">
-              <div className="relative rounded border border-ink bg-paper shadow-frame">
-                <div className="flex items-center gap-4 border-b border-ink bg-olive-tint px-6 py-4">
-                  <AlKausarMark className="h-14 w-14 shrink-0" />
-                  <p className="label text-olive-deep">Al-Kausar Computer Institute<br />Certificate of Completion</p>
+            <div className="px-6 py-6">
+              <p className="label text-muted">Awarded to</p>
+              <p className="mt-1 break-words font-serif text-[34px] leading-tight">{result.name}</p>
+              <p className="label mt-5 text-muted">For completing</p>
+              <p className="mt-1 break-words font-serif text-[24px] leading-tight text-[#065a10]">{result.course}</p>
+              <dl className="mt-6 grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
+                <div>
+                  <dt className="label text-muted">Issued on</dt>
+                  <dd className="mt-1 text-[17px]">{fmt(result.issuedOn)}</dd>
                 </div>
-                <dl className="px-6">
-                  {[
-                    ["Awarded to", result.name],
-                    ["Course", result.course],
-                    ["Issued", fmt(result.issuedOn)],
-                    ["Certificate ID", result.code],
-                  ].map(([k, v]) => (
-                    <div key={k} className="border-b border-line py-4 last:border-b-0">
-                      <dt className="label text-muted">{k}</dt>
-                      <dd className={`mt-1 ${k === "Certificate ID" ? "font-mono text-[16px] tracking-[0.06em]" : "font-serif text-[26px] leading-tight tracking-[-0.02em]"}`}>
-                        {v}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+                <div>
+                  <dt className="label text-muted">Certificate ID</dt>
+                  <dd className="mt-1 font-mono text-[16px] tracking-[0.04em]">{result.code}</dd>
+                </div>
+              </dl>
             </div>
-          </div>
+            <div className="flex items-center justify-center gap-3 border-t border-line bg-[#f4f8f3] px-6 py-4">
+              <AlKausarMark className="h-12 w-12 shrink-0" />
+              <p className="text-left text-[14px] leading-snug">
+                <b className="block">Al-Kausar Computer Institute</b>
+                Checked just now against our records
+              </p>
+            </div>
+          </article>
         )}
 
         {result.status === "revoked" && (

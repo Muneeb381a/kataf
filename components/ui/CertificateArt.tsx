@@ -9,7 +9,7 @@ export function CertificateArt({ course = "Course name", className = "" }: { cou
       <rect x="28" y="28" width="424" height="284" className="fill-none stroke-olive" strokeWidth="0.6" strokeDasharray="3 4" />
 
       <text x="44" y="50" className="fill-muted font-mono" fontSize="7.5" letterSpacing="1">
-        ID  KTF-2026-A7K3PQ
+        ID  AK-2026-A7K3PQ
       </text>
       <text x="436" y="50" textAnchor="end" className="fill-muted font-mono" fontSize="7.5" letterSpacing="1">
         {site.domain}/verify
