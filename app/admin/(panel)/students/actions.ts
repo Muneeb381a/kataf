@@ -4,12 +4,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, count, eq, like, ne, sql } from "drizzle-orm";
 import { z } from "zod";
-import { writeSchedule, type Tx } from "@/lib/admin/accounts";
+import { issueReceipt, Rejected, writeSchedule, type Tx } from "@/lib/admin/accounts";
+import { personColumns } from "@/lib/admin/admission";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
+import { methods, schedule } from "@/lib/admin/fees";
 import { temporaryPassword } from "@/lib/admin/student-auth";
-import { amount, audit, id, optional, optionalDate, optionalEmail, parse, required, today, type FormState } from "@/lib/admin/util";
+import { amount, audit, id, optional, optionalDate, optionalEmail, parse, required, rupees, today, type FormState } from "@/lib/admin/util";
 import { hashPassword } from "@/lib/server/password";
+
+const tick = z.preprocess((v) => v === "on", z.boolean());
 
 const person = {
   name: required("Student name"),
@@ -26,6 +30,15 @@ const person = {
   emergencyName: optional,
   emergencyPhone: optional,
   notes: optional,
+  experience: optional,
+  occupation: optional,
+  goal: optional,
+  heardFrom: optional,
+  // The academic table and the ticked papers arrive as separate fields; personColumns() folds them.
+  acad0_board: optional, acad0_year: optional, acad0_marks: optional,
+  acad1_board: optional, acad1_year: optional, acad1_marks: optional,
+  acad2_board: optional, acad2_year: optional, acad2_marks: optional,
+  doc_photos: tick, doc_cnic: tick, doc_guardianCnic: tick, doc_certificate: tick,
 };
 
 const enrolment = {
@@ -37,11 +50,13 @@ const enrolment = {
   discount: amount("Discount"),
   discountReason: optional,
   installments: z.coerce.number().int().min(1, "At least 1 instalment").max(36),
+  /** Money handed over at the counter together with the form. It becomes the first receipt. */
+  paidNow: amount("Received now"),
+  method: z.preprocess((v) => v || "Cash", z.enum(methods)),
+  txnRef: optional,
 };
 
 type Enrolment = z.infer<z.ZodObject<typeof enrolment>>;
-
-class Rejected extends Error {}
 
 /** The email is the portal login, so it must belong to one student only. */
 async function emailTaken(email: string | null, studentId = 0) {
@@ -68,13 +83,15 @@ async function checkBatch(tx: Tx, instituteId: number, batchId: number, courseId
   if (taken.n >= batch.seats) throw new Rejected("That batch is full.");
 }
 
-/** Checks the course, batch, seats and discount, then writes the enrolment and its fee schedule. */
-async function enrol(tx: Tx, user: { id: number; instituteId: number }, studentId: number, gender: "male" | "female", e: Enrolment) {
+/** Checks the course, batch, seats and discount, then writes the enrolment and its fee schedule. Returns the receipt id when money was taken, else 0. */
+async function enrol(tx: Tx, user: { id: number; instituteId: number }, studentId: number, gender: "male" | "female", { paidNow, method, txnRef, ...e }: Enrolment) {
   const { courses, enrollments } = schema;
   const [course] = await tx.select().from(courses).where(and(eq(courses.id, e.courseId), eq(courses.instituteId, user.instituteId)));
   if (!course) throw new Rejected("Course not found.");
   if (e.discount > e.courseFee + e.admissionFee) throw new Rejected("Discount is more than the fee.");
   if (e.discount > 0 && !e.discountReason) throw new Rejected("Write the reason for the discount.");
+  const total = schedule({ ...e }).reduce((n, l) => n + l.amount, 0);
+  if (paidNow > total) throw new Rejected(`Received amount is more than the total fee of ${rupees(total)}.`);
 
   const [twice] = await tx.select({ n: count() }).from(enrollments).where(and(eq(enrollments.studentId, studentId), eq(enrollments.courseId, e.courseId)));
   if (twice.n) throw new Rejected("This student is already enrolled on this course.");
@@ -83,6 +100,8 @@ async function enrol(tx: Tx, user: { id: number; instituteId: number }, studentI
 
   const [row] = await tx.insert(enrollments).values({ ...e, studentId, instituteId: user.instituteId, feeSetBy: user.id }).returning();
   await writeSchedule(tx, row);
+  if (!paidNow) return 0;
+  return issueReceipt(tx, user, { enrollmentId: row.id, amount: paidNow, method, txnRef, paidOn: today(), remarks: "Received at admission" });
 }
 
 export async function admit(_: FormState, form: FormData): Promise<FormState> {
@@ -90,12 +109,14 @@ export async function admit(_: FormState, form: FormData): Promise<FormState> {
   const inquiry = z.preprocess((v) => (v ? Number(v) : null), z.number().int().positive().nullable());
   const { data, error } = parse(z.object({ ...person, ...enrolment, inquiryId: inquiry }), form);
   if (!data) return { error };
-  const { inquiryId, courseId, batchId, admittedOn, admissionFee, courseFee, discount, discountReason, installments, ...details } = data;
-  const e = { courseId, batchId, admittedOn, admissionFee, courseFee, discount, discountReason, installments };
+  const { inquiryId, courseId, batchId, admittedOn, admissionFee, courseFee, discount, discountReason, installments, paidNow, method, txnRef, ...fields } = data;
+  const e = { courseId, batchId, admittedOn, admissionFee, courseFee, discount, discountReason, installments, paidNow, method, txnRef };
+  const details = personColumns(fields);
 
   if (await emailTaken(details.email)) return emailError;
 
   let studentId = 0;
+  let receiptId = 0;
   try {
     await db().transaction(async (tx) => {
       const { students, institutes, applications } = schema;
@@ -111,7 +132,7 @@ export async function admit(_: FormState, form: FormData): Promise<FormState> {
 
       const [row] = await tx.insert(students).values({ ...details, rollNo, instituteId: user.instituteId }).returning({ id: students.id });
       studentId = row.id;
-      await enrol(tx, user, studentId, details.gender, e);
+      receiptId = await enrol(tx, user, studentId, details.gender, e);
       if (inquiryId) {
         await tx
           .update(applications)
@@ -124,6 +145,11 @@ export async function admit(_: FormState, form: FormData): Promise<FormState> {
     throw err;
   }
   await audit(user, "admit", "student", studentId, e);
+  if (receiptId) {
+    await audit(user, "payment", "receipt", receiptId, { amount: paidNow, method, paidOn: today(), at: "admission" });
+    // The receipt is what the student is waiting for at the counter. It links back to the student.
+    redirect(`/admin/receipts/${receiptId}`);
+  }
   redirect(`/admin/students/${studentId}`);
 }
 
@@ -131,7 +157,8 @@ export async function updateStudent(_: FormState, form: FormData): Promise<FormS
   const user = await requireUser();
   const { data, error } = parse(z.object({ ...person, id, status: z.enum(["active", "frozen", "completed", "dropped"]) }), form);
   if (!data) return { error };
-  const { id: studentId, ...values } = data;
+  const { id: studentId, ...fields } = data;
+  const values = personColumns(fields);
   const s = schema.students;
   const mine = and(eq(s.id, studentId), eq(s.instituteId, user.instituteId));
   const [was] = await db().select({ email: s.email }).from(s).where(mine);
@@ -155,13 +182,18 @@ export async function addEnrolment(_: FormState, form: FormData): Promise<FormSt
   const s = schema.students;
   const [student] = await db().select().from(s).where(and(eq(s.id, studentId), eq(s.instituteId, user.instituteId)));
   if (!student) return { error: "Student not found." };
+  let receiptId = 0;
   try {
-    await db().transaction((tx) => enrol(tx, user, studentId, student.gender, e));
+    receiptId = await db().transaction((tx) => enrol(tx, user, studentId, student.gender, e));
   } catch (err) {
     if (err instanceof Rejected) return { error: err.message };
     throw err;
   }
   await audit(user, "enrol", "student", studentId, e);
+  if (receiptId) {
+    await audit(user, "payment", "receipt", receiptId, { amount: e.paidNow, method: e.method, paidOn: today(), at: "admission" });
+    redirect(`/admin/receipts/${receiptId}`);
+  }
   revalidatePath(`/admin/students/${studentId}`);
   return { ok: "Course added." };
 }

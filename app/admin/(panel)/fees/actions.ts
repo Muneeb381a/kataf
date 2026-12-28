@@ -4,13 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { accountOf, paidFor, writeSchedule, type Tx } from "@/lib/admin/accounts";
+import { issueReceipt, paidFor, Rejected, writeSchedule, type Tx } from "@/lib/admin/accounts";
 import { requireUser } from "@/lib/admin/auth";
 import { db, schema } from "@/lib/admin/db";
 import { methods, schedule } from "@/lib/admin/fees";
 import { amount, audit, id, optional, optionalDate, parse, required, rupees, today, type FormState } from "@/lib/admin/util";
-
-class Rejected extends Error {}
 
 /** Locks the enrolment so two payments or fee changes on it cannot run at once. */
 async function lockEnrolment(tx: Tx, instituteId: number, enrollmentId: number) {
@@ -39,7 +37,6 @@ export async function receivePayment(_: FormState, form: FormData): Promise<Form
     form,
   );
   if (!data) return { error };
-  if (data.method !== "Cash" && !data.txnRef) return { error: "Enter the transaction ID for this payment." };
   // Only an admin may enter a payment under an earlier date (for example from the paper receipt book).
   const paidOn = (user.role === "admin" && data.paidOn) || today();
   if (paidOn > today()) return { error: "Payment date cannot be in the future." };
@@ -47,21 +44,8 @@ export async function receivePayment(_: FormState, form: FormData): Promise<Form
   let receiptId = 0;
   const failed = await guard(() =>
     db().transaction(async (tx) => {
-      const r = schema.receipts;
       await lockEnrolment(tx, user.instituteId, data.enrollmentId);
-      const before = await accountOf(tx, data.enrollmentId);
-      if (data.amount > before.balance) throw new Rejected(`Only ${rupees(before.balance)} is left to pay.`);
-
-      // One receipt number at a time per institute, so numbers have no repeats or gaps.
-      await tx.execute(sql`select pg_advisory_xact_lock(7002, ${user.instituteId})`);
-      const [last] = await tx.select({ n: sql<number>`coalesce(max(${r.number}), 0)` }).from(r).where(eq(r.instituteId, user.instituteId));
-      const [row] = await tx
-        .insert(r)
-        .values({ ...data, paidOn, number: Number(last.n) + 1, instituteId: user.instituteId, receivedBy: user.id, balanceAfter: before.balance - data.amount })
-        .returning({ id: r.id });
-      receiptId = row.id;
-      const after = await accountOf(tx, data.enrollmentId);
-      await tx.update(r).set({ nextDueOn: after.next?.dueOn ?? null }).where(eq(r.id, row.id));
+      receiptId = await issueReceipt(tx, user, { ...data, paidOn });
     }),
   );
   if (failed) return failed;

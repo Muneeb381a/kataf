@@ -1,4 +1,5 @@
 import type { schema } from "@/lib/db";
+import { AboutFields, AcademicTable, PaperTicks } from "./AdmissionParts";
 import { Input, Select, grid } from "./ui";
 
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -26,6 +27,15 @@ export function StudentFields({ v = {} }: { v?: Partial<typeof schema.students.$
         <Input label="Email (portal login)" type="email" {...text("email")} />
         <Input label="City" {...text("city")} />
         <Input label="Address" {...text("address")} wide />
+      </Group>
+      <Group title="Academic record">
+        <div className="col-span-full">
+          <AcademicTable v={v.academic} />
+        </div>
+      </Group>
+      <Group title="About the student">
+        <AboutFields v={v} />
+        <PaperTicks v={v.documents} />
       </Group>
       <Group title="In case of emergency, and notes">
         <Input label="Emergency contact name" {...text("emergencyName")} />

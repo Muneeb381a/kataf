@@ -135,6 +135,14 @@ export const students = pgTable(
     emergencyName: text("emergency_name"),
     emergencyPhone: text("emergency_phone"),
     notes: text("notes"),
+    /** Matric, intermediate and the like, as written on the admission form: [{ level, board, year, marks }]. */
+    academic: jsonb("academic"),
+    experience: text("experience"),
+    occupation: text("occupation"),
+    goal: text("goal"),
+    heardFrom: text("heard_from"),
+    /** Which papers came with the form, for example ["photos", "cnic"]. */
+    documents: jsonb("documents"),
     status: text("status", { enum: ["active", "frozen", "completed", "dropped"] }).notNull().default("active"),
     createdAt: createdAt(),
   },

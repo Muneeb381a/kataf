@@ -1,10 +1,13 @@
 import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db, schema } from "./db";
 import { ledger, schedule } from "./fees";
-import { today } from "./util";
+import { rupees, today } from "./util";
 
 export type Tx = Parameters<Parameters<ReturnType<typeof db>["transaction"]>[0]>[0];
 type Conn = Tx | ReturnType<typeof db>;
+
+/** A refusal that should reach the screen as a message and roll the transaction back. */
+export class Rejected extends Error {}
 
 export async function paidFor(conn: Conn, enrollmentId: number) {
   const r = schema.receipts;
@@ -53,4 +56,29 @@ export async function openAccounts(instituteId: number) {
   return rows
     .map((x) => ({ ...x, account: ledger(lines.filter((l) => l.enrollmentId === x.id), paidMap.get(x.id) ?? 0, now) }))
     .filter((x) => x.account.balance > 0);
+}
+
+/**
+ * Writes one receipt for money just received. The enrolment must already be locked by the caller.
+ * Receipt numbers are given one at a time per institute, so they have no repeats or gaps.
+ */
+export async function issueReceipt(
+  tx: Tx,
+  user: { id: number; instituteId: number },
+  r: { enrollmentId: number; amount: number; method: string; txnRef: string | null; paidOn: string; remarks: string | null },
+) {
+  const t = schema.receipts;
+  if (r.method !== "Cash" && !r.txnRef) throw new Rejected("Enter the transaction ID for this payment.");
+  const before = await accountOf(tx, r.enrollmentId);
+  if (r.amount > before.balance) throw new Rejected(`Only ${rupees(before.balance)} is left to pay.`);
+
+  await tx.execute(sql`select pg_advisory_xact_lock(7002, ${user.instituteId})`);
+  const [last] = await tx.select({ n: sql<number>`coalesce(max(${t.number}), 0)` }).from(t).where(eq(t.instituteId, user.instituteId));
+  const [row] = await tx
+    .insert(t)
+    .values({ ...r, number: Number(last.n) + 1, instituteId: user.instituteId, receivedBy: user.id, balanceAfter: before.balance - r.amount })
+    .returning({ id: t.id });
+  const after = await accountOf(tx, r.enrollmentId);
+  await tx.update(t).set({ nextDueOn: after.next?.dueOn ?? null }).where(eq(t.id, row.id));
+  return row.id;
 }

@@ -316,3 +316,27 @@ details > summary::-webkit-details-marker {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * The admission form on screen follows the printed form: small capital labels,
+ * pale green writing lines, red numbered sections. Unlayered, so it wins over utility classes on purpose.
+ */
+.paper-form label > span:first-child {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.paper-form :where(input:not([type="radio"], [type="checkbox"], [type="hidden"]), select, textarea) {
+  background: #eef7ef;
+  border: 0;
+  border-bottom: 2px solid #9db4a1;
+  border-radius: 4px 4px 0 0;
+}
+.paper-form :where(input, select, textarea):focus {
+  border-bottom-color: var(--color-olive);
+}
+.paper-form table :where(input, select) {
+  background: transparent;
+  border-bottom-color: transparent;
+}

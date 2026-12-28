@@ -1,3 +1,6 @@
+import { AlKausarLogo } from "@/components/ui/Logo";
+import { site, whatsappDisplay } from "@/lib/config";
+
 /** Small building blocks shared by the office's overview pages. */
 
 export const card = "rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(16,26,18,0.05),0_12px_28px_-20px_rgba(6,90,16,0.35)]";
@@ -83,6 +86,54 @@ export function Step({ n, title, hint, children }: { n: number; title: string; h
         </div>
       </header>
       <div className="p-4 md:p-5">{children}</div>
+    </section>
+  );
+}
+
+/** The admission form as a sheet of paper, headed like the printed one. */
+export function FormSheet({ title, meta, children }: { title: string; meta: [string, string][]; children: React.ReactNode }) {
+  return (
+    <div className="paper-form mb-6 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(16,26,18,0.05),0_18px_40px_-28px_rgba(6,90,16,0.5)]">
+      <div className="h-2.5 bg-[linear-gradient(90deg,#065a10_70%,#c40d10_70%)]" />
+      <div className="px-4 pb-6 pt-5 md:px-8">
+        <header className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-center sm:justify-start sm:text-left">
+          <AlKausarLogo className="h-24 w-24 shrink-0 md:h-28 md:w-28" />
+          <div className="sm:flex-1 sm:text-center">
+            <p className="font-serif text-[38px] font-extrabold italic leading-none text-olive md:text-[46px]">Al-Kausar</p>
+            <p className="mt-1.5 inline-block rounded-full bg-brand-red px-6 py-0.5 text-[16px] font-bold text-white">Computer Institute</p>
+            <p className="mt-2 text-[13px] text-muted">
+              WhatsApp <b className="font-semibold text-ink">{whatsappDisplay}</b> · {site.email}
+            </p>
+          </div>
+        </header>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-md bg-olive px-4 py-2 text-white">
+          <h2 className="font-sans text-[20px] font-bold uppercase tracking-[0.12em]">{title}</h2>
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+            {meta.map(([k, v]) => (
+              <span key={k}>
+                {k} <b className="ml-1 rounded bg-white px-2 py-0.5 font-semibold text-ink">{v}</b>
+              </span>
+            ))}
+          </p>
+        </div>
+        {children}
+      </div>
+      <div className="h-2.5 bg-[linear-gradient(90deg,#c40d10_30%,#065a10_30%)]" />
+    </div>
+  );
+}
+
+/** A numbered part of the paper form: red number, green capitals, a rule across. */
+export function FormSection({ n, title, note, children }: { n: number; title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-6">
+      <div className="mb-3 flex items-center gap-2.5">
+        <b className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded bg-brand-red text-[13px] text-white">{n}</b>
+        <h3 className="whitespace-nowrap font-sans text-[15px] font-bold uppercase tracking-[0.07em] text-olive">{title}</h3>
+        <span className="h-0.5 flex-1 bg-olive/30" aria-hidden="true" />
+        {note && <small className="hidden text-[12px] text-muted sm:block">{note}</small>}
+      </div>
+      {children}
     </section>
   );
 }
